@@ -10,8 +10,7 @@ export const codexLimitsProject = {
   title: "Codex Limits",
   pinned: false,
   showOnLandingPage: true,
-  landingPageDescription:
-    "Cross-platform CLI for monitoring Codex usage, published as a public npm package",
+  landingPageDescription: "A cross-platform CLI for tracking Codex usage and limits",
   githubUrl: "https://github.com/simonesiega/codex-limits",
   demoUrls: [
     {

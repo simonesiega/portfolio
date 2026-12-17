@@ -10,7 +10,8 @@ export const europeanTechOpportunities2027Project = {
   title: "European Tech Opportunities 2027",
   pinned: false,
   showOnLandingPage: true,
-  landingPageDescription: "Open-source directory for European internships and New Grad positions",
+  landingPageDescription:
+    "An open-source directory of tech internships and new grad roles across Europe",
   githubUrl: "https://github.com/simonesiega/european-tech-opportunities-2027",
   demoUrls: [
     {

@@ -10,7 +10,8 @@ export const firstClientProjects = {
   title: "Client Web Delivery",
   pinned: true,
   showOnLandingPage: true,
-  landingPageDescription: "Two production websites delivered during high school",
+  landingPageDescription:
+    "My first two paid client projects, completed during my final year of high school",
   demoUrls: [
     {label: "New Art Vanguard", href: "https://www.newartvanguard.com/"},
     {label: "Arsenale Moto", href: "https://arsenalemoto.it/"},

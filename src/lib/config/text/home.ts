@@ -34,13 +34,13 @@ const homeIntroSocialLinks = [
     href: "/simone-siega-resume.pdf",
     download: "Simone-Siega-Resume.pdf",
   },
+  {icon: "github", label: appConfig.social.labels.github, href: appConfig.social.githubUrl},
   {
     icon: "linkedin",
     label: appConfig.social.labels.linkedin,
     href: appConfig.social.linkedinUrl,
   },
-  {icon: "github", label: appConfig.social.labels.github, href: appConfig.social.githubUrl},
-  {icon: "x", label: appConfig.social.labels.x, href: appConfig.social.xUrl},
+  {icon: "email", label: "Send email", href: `mailto:${appConfig.contact.email}`},
 ] as const;
 
 export type HomeIntroSocialIconKey = (typeof homeIntroSocialLinks)[number]["icon"];
@@ -71,8 +71,8 @@ export const homeText = {
     name: appConfig.owner.name,
 
     bioLines: [
-      "Computer Engineering student in Venice, Italy.",
-      "Building developer tools, backend systems, and production software designed for real use.",
+      "Computer Engineering student and software developer based in Venice, Italy.",
+      "Particularly interested in developer tools, backend systems, and how things work under the hood.",
     ],
 
     socialLinks: homeIntroSocialLinks,
@@ -83,12 +83,12 @@ export const homeText = {
         {
           school: "University of Padua",
           href: "https://www.unipd.it/",
-          description: "First-year B.Sc. Computer Engineering student",
+          description: "First-year B.Sc. student in CE",
         },
         {
           school: "I.T.I.S. C. Zuccante",
           href: "https://www.itiszuccante.edu.it/",
-          description: "Technical Diploma in Computer Science, 100/100 with honors",
+          description: "CS Diploma, 100/100 with honors",
         },
       ] as const satisfies readonly HomeIntroEducationItem[],
     },
@@ -105,10 +105,10 @@ export const homeText = {
     about: {
       label: "ABOUT ME",
       description:
-        "Outside of coding, I enjoy strength training, hiking, and spending time outdoors. I like challenging myself, learning new things, and working toward goals that take time and consistency.",
+        "Away from the keyboard, I enjoy lifting weights, hiking in the mountains, and occasionally spending far too much time on a math problem.",
       images: [
         {
-          label: "Mountain",
+          label: "Mountains",
           src: "/landing/about/snow.webp",
           alt: "Mountain trails in the Dolomites",
         },

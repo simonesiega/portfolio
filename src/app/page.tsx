@@ -1,8 +1,8 @@
 import Image from "next/image";
 import type {ComponentType} from "react";
-import {FileDown} from "lucide-react";
+import {FileDown, Mail} from "lucide-react";
 import {FiArrowUpRight} from "react-icons/fi";
-import {FaGithub, FaLinkedinIn, FaXTwitter} from "react-icons/fa6";
+import {FaGithub, FaLinkedinIn} from "react-icons/fa6";
 import {InstantRouteLink} from "@/components/behavior/scroll/instant-route-link";
 import {RouteReveal} from "@/components/animation/route-reveal";
 import {ScrollReveal} from "@/components/animation/scroll-reveal";
@@ -25,7 +25,7 @@ const socialIcons: Record<
   resume: FileDown,
   linkedin: FaLinkedinIn,
   github: FaGithub,
-  x: FaXTwitter,
+  email: Mail,
 };
 
 export default function Home() {
