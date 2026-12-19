@@ -3,7 +3,7 @@ import type {WorkText} from "./types";
 export const workHero = {
   sectionId: "work-heading",
   title: "Selected Work",
-  subtitle: "Client projects, internships, and production delivery experience.",
+  subtitle: "The teams I’ve worked with and what we’ve built together.",
 } as const satisfies WorkText["hero"];
 
 export const workSections = {

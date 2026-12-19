@@ -38,7 +38,7 @@ const project = {
       },
       {
         label: "New Art Vanguard",
-        value: "Three new pages and updates to over five others",
+        value: "3 new pages and 5+ existing pages updated",
       },
       {
         label: "Arsenale Moto",

@@ -1,7 +1,7 @@
 import {ProjectMdxRevealSection} from "@/components/projects/project-mdx-reveal-section";
 
 export const keyPhrase =
-  "While looking for an internship, I built an open-source directory that tracks tech internships and new grad roles across Europe. It’s since passed 50,000 page views.";
+  "My search for a summer internship turned into an open-source directory that automatically finds and filters tech opportunities across Europe. It’s since passed 50,000 page views.";
 
 export const galleryCaptions = [
   "Filter by country, company, or field and bookmark the results for your next visit.",
@@ -150,7 +150,7 @@ Once the changes are reviewed and merged, the database and its corresponding exp
 
 I host the directory on the VPS I use for my other projects. I’ve had to use the recovery process myself, and having verified snapshots close at hand helped. The risk is that losing the server’s storage could also mean losing every backup.
 
-With additional infrastructure, I’d keep recent releases on the production server for quick rollbacks and replicate verified snapshots to a second server, ideally hosted by a different provider. I’d also restrict the production server’s credentials to creating new backups, preventing accidental deletions or a compromised deployment from affecting previous snapshots.
+I’d keep recent releases on the production server for quick rollbacks and store a second copy of each verified snapshot with another provider. I’d give the production server permission to create new backups, but never to modify or delete existing ones. That way, even if the server were compromised, earlier snapshots would remain intact.
 
 I’d periodically restore a backup in isolation and give the site a known last-visit date. Which roles would it mark as **new**?
 

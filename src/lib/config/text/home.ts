@@ -83,12 +83,12 @@ export const homeText = {
         {
           school: "University of Padua",
           href: "https://www.unipd.it/",
-          description: "First-year B.Sc. student in CE",
+          description: "B.Sc. in Computer Engineering, first year",
         },
         {
           school: "I.T.I.S. C. Zuccante",
           href: "https://www.itiszuccante.edu.it/",
-          description: "CS Diploma, 100/100 with honors",
+          description: "Diploma in Computer Science, 100/100 with honors",
         },
       ] as const satisfies readonly HomeIntroEducationItem[],
     },

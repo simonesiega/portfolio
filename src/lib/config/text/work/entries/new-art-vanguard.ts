@@ -11,11 +11,11 @@ export const newArtVanguardExperience = {
   company: "New Art Vanguard",
   location: "Miami, FL (Remote)",
   description:
-    "Modernized 5+ pages and delivered 3 new responsive pages within a three-developer team. Containerized local development and deployment workflows with Docker, reducing setup and release preparation time by 25%.",
+    "As part of a three-developer team, I updated more than five existing pages and built three new ones to match the site’s visual identity. I also introduced Docker to our development workflow, reducing setup and release preparation time by 25%.",
   tags: [
-    {label: "Contract"},
-    {label: "Remote"},
-    {label: "HTML/CSS/JS"},
+    {label: "HTML"},
+    {label: "CSS"},
+    {label: "JavaScript"},
     {label: "PHP"},
     {label: "Docker"},
     {label: "Live site ↗", href: "https://www.newartvanguard.com/"},

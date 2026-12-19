@@ -41,8 +41,8 @@ const project = {
         value: "10,000+ users across 70+ countries",
       },
       {
-        label: "Open roles",
-        value: "700+ internships and new grad roles at once",
+        label: "Peak listings",
+        value: "700+ open roles",
       },
       {
         label: "Stack",

@@ -13,7 +13,7 @@ const project = {
   title: "Codex Limits",
   pinned: false,
   showOnLandingPage: true,
-  landingPageDescription: "A cross-platform CLI for tracking Codex usage and limits",
+  landingPageDescription: "A cross-platform CLI for tracking Codex usage and reset times",
   githubUrl,
   demoUrls: [
     {
