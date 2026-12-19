@@ -63,7 +63,6 @@ describe("projects text model", () => {
     for (const project of projects) {
       expect(project.slug).toMatch(slugPattern);
       expect(project.title.trim().length).toBeGreaterThan(0);
-      expect(project.developmentPeriod.trim().length).toBeGreaterThan(0);
       expect(project.keyPhrase.trim().length).toBeGreaterThan(0);
       expect(projectSlugs.has(project.slug), `Duplicate project slug: ${project.slug}`).toBe(false);
       expect(projectTitles.has(project.title), `Duplicate project title: ${project.title}`).toBe(
@@ -164,19 +163,12 @@ describe("projects text model", () => {
     }
   });
 
-  it("orders featured projects first and the remaining projects newest first", () => {
-    const expectedOrder = [...projects].sort((first, second) => {
-      if (first.pinned !== second.pinned) {
-        return first.pinned ? -1 : 1;
-      }
-
-      return second.developmentPeriod.localeCompare(first.developmentPeriod, undefined, {
-        numeric: true,
-      });
-    });
-
-    expect(projects.map((project) => project.slug)).toEqual(
-      expectedOrder.map((project) => project.slug)
-    );
+  it("shows featured projects first and keeps the remaining projects in registry order", () => {
+    expect(projects.map(({slug, pinned}) => [slug, pinned])).toEqual([
+      ["european-tech-opportunities-2027", true],
+      ["codex-limits", false],
+      ["first-client-projects", false],
+      ["cfg-parser", false],
+    ]);
   });
 });

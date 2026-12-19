@@ -44,7 +44,6 @@ export type ProjectsPageProject = ProjectLandingPageVisibility & {
   githubUrl?: string;
   demoUrls?: readonly ProjectDemoLink[];
   showcaseAction?: ProjectShowcaseAction;
-  developmentPeriod: string;
   keyPhrase: string;
   caseStudy: {
     readTimeMinutes: number;

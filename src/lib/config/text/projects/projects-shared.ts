@@ -3,8 +3,7 @@ import type {ProjectsText} from "./types";
 export const projectsHero = {
   sectionId: "projects-heading",
   title: "Selected Projects",
-  subtitle:
-    "A curated selection of systems work, client delivery, and practical engineering projects.",
+  subtitle: "A few things I’ve built out of curiosity, necessity, or a bit of both.",
 } as const satisfies ProjectsText["hero"];
 
 export const projectsSections = {

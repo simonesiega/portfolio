@@ -94,9 +94,11 @@ export function ProjectsShowcaseSection({projects, labels}: ProjectsShowcaseSect
                             {pinnedLabel}
                           </span>
 
-                          <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
-                            ·
-                          </span>
+                          {project.githubUrl || project.showcaseAction ? (
+                            <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
+                              ·
+                            </span>
+                          ) : null}
                         </>
                       ) : null}
 
@@ -112,49 +114,41 @@ export function ProjectsShowcaseSection({projects, labels}: ProjectsShowcaseSect
                             {githubLinkLabel}
                           </a>
 
-                          <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
-                            ·
-                          </span>
+                          {project.showcaseAction ? (
+                            <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
+                              ·
+                            </span>
+                          ) : null}
                         </>
                       ) : null}
 
                       {project.showcaseAction ? (
-                        <>
-                          <a
-                            href={
-                              project.showcaseAction.kind === "contact"
-                                ? getProjectInfoMailHref(
-                                    project.title,
-                                    mailSubjectPrefix,
-                                    contactEmail
-                                  )
-                                : project.showcaseAction.href
-                            }
-                            target={
-                              project.showcaseAction.kind === "external" ? "_blank" : undefined
-                            }
-                            rel={
-                              project.showcaseAction.kind === "external"
-                                ? "noopener noreferrer"
-                                : undefined
-                            }
-                            aria-label={
-                              project.showcaseAction.kind === "contact"
-                                ? `${project.showcaseAction.label}: ${mailAriaLabelPrefix} ${project.title}`
-                                : `${project.showcaseAction.label}: ${project.title}`
-                            }
-                            className="underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
-                          >
-                            {project.showcaseAction.label}
-                          </a>
-
-                          <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
-                            ·
-                          </span>
-                        </>
+                        <a
+                          href={
+                            project.showcaseAction.kind === "contact"
+                              ? getProjectInfoMailHref(
+                                  project.title,
+                                  mailSubjectPrefix,
+                                  contactEmail
+                                )
+                              : project.showcaseAction.href
+                          }
+                          target={project.showcaseAction.kind === "external" ? "_blank" : undefined}
+                          rel={
+                            project.showcaseAction.kind === "external"
+                              ? "noopener noreferrer"
+                              : undefined
+                          }
+                          aria-label={
+                            project.showcaseAction.kind === "contact"
+                              ? `${project.showcaseAction.label}: ${mailAriaLabelPrefix} ${project.title}`
+                              : `${project.showcaseAction.label}: ${project.title}`
+                          }
+                          className="underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+                        >
+                          {project.showcaseAction.label}
+                        </a>
                       ) : null}
-
-                      <p>{project.developmentPeriod}</p>
                     </div>
                   </header>
 

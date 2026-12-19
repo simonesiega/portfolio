@@ -5,81 +5,86 @@ import CaseStudyContent, {
 } from "../content/european-tech-opportunities-2027.mdx";
 import type {ProjectsPageProject} from "../types";
 
-export const europeanTechOpportunities2027Project = {
+const website = "https://techopportunities.eu/";
+const githubUrl = "https://github.com/simonesiega/european-tech-opportunities-2027";
+
+const project = {
   slug: "european-tech-opportunities-2027",
   title: "European Tech Opportunities 2027",
-  pinned: false,
+  pinned: true,
   showOnLandingPage: true,
   landingPageDescription:
     "An open-source directory of tech internships and new grad roles across Europe",
-  githubUrl: "https://github.com/simonesiega/european-tech-opportunities-2027",
+  githubUrl,
   demoUrls: [
     {
-      label: "Live Site",
-      href: "https://opportunities2027.simonesiega.com/",
+      label: "Website",
+      href: website,
     },
   ],
   showcaseAction: {
     kind: "external",
-    label: "Live Site",
-    href: "https://opportunities2027.simonesiega.com",
+    label: "Website",
+    href: website,
   },
   developmentPeriod: "2026",
   keyPhrase,
   caseStudy: {
-    readTimeMinutes: 7,
+    readTimeMinutes: 9,
     quickFacts: [
       {
-        label: "Scale",
-        value: "700+ published European opportunities",
+        label: "Type",
+        value: "Open-source directory and data pipeline",
       },
       {
-        label: "Acceptance",
-        value: "Six deterministic publication rules",
+        label: "Reach",
+        value: "10,000+ users across 70+ countries",
       },
       {
-        label: "State",
-        value: "SQLite lifecycle with provenance",
+        label: "Open roles",
+        value: "700+ internships and new grad roles at once",
       },
       {
-        label: "Recovery",
-        value: "Restore-tested, checksummed snapshots",
+        label: "Stack",
+        value: "Python, SQLite, Next.js, TypeScript",
       },
       {
-        label: "Quality",
-        value: "89.9% critical-path coverage",
+        label: "Infrastructure",
+        value: "Docker, GitHub Actions, self-managed VPS",
       },
     ],
     gallery: [
       {
-        src: "/projects/european-tech-opportunities-2027/diagram.svg",
-        width: 1600,
-        height: 900,
-        alt: "European Tech Opportunities 2027 architecture diagram",
-        caption: galleryCaptions[0],
-        thumbnailDescription: galleryThumbnailDescriptions?.[0],
-        href: "https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/docs/guides/development/architecture.md",
-        invertInLightTheme: true,
-      },
-      {
         src: "/projects/european-tech-opportunities-2027/light-theme.webp",
         width: 1920,
         height: 911,
-        alt: "European Tech Opportunities 2027 directory in light mode",
-        caption: galleryCaptions[1],
-        thumbnailDescription: galleryThumbnailDescriptions?.[1],
-        href: "https://opportunities2027.simonesiega.com/",
+        alt: "Search filters and a table of European tech roles in light mode",
+        caption: galleryCaptions[0],
+        thumbnailDescription: galleryThumbnailDescriptions[0],
+        href: website,
       },
       {
         src: "/projects/european-tech-opportunities-2027/dark-theme.webp",
         width: 1920,
         height: 911,
-        alt: "European Tech Opportunities 2027 directory in dark mode",
+        alt: "The internship and new grad directory in dark mode",
+        caption: galleryCaptions[1],
+        thumbnailDescription: galleryThumbnailDescriptions[1],
+        href: website,
+      },
+      {
+        src: "/projects/european-tech-opportunities-2027/diagram.svg",
+        width: 1600,
+        height: 900,
+        alt: "Job listings pass through eligibility checks into SQLite, which feeds the public directory",
         caption: galleryCaptions[2],
-        thumbnailDescription: galleryThumbnailDescriptions?.[2],
-        href: "https://opportunities2027.simonesiega.com/",
+        thumbnailDescription: galleryThumbnailDescriptions[2],
+        href: `${githubUrl}/blob/main/docs/maintainers/engineering/architecture.md`,
+        invertInLightTheme: true,
       },
     ],
     Content: CaseStudyContent,
   },
-} as const satisfies ProjectsPageProject;
+} as const;
+
+export const europeanTechOpportunities2027Project = project satisfies ProjectsPageProject;

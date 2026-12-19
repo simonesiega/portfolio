@@ -28,7 +28,7 @@ This is a Next.js App Router application using React, TypeScript, Tailwind CSS, 
 ### Content and assets
 
 - When a content change is requested, edit its source rather than duplicating text in a page component.
-- Register projects in `projects/project-entries.ts` and work entries in `work/work-entries.ts`, both under `src/lib/config/text/`. Projects sort by pinned status and development period; work sorts by `sortStart`.
+- Register projects in `projects/project-entries.ts` and work entries in `work/work-entries.ts`, both under `src/lib/config/text/`. Projects show pinned entries first and preserve registry order within each group; work sorts by `sortStart`.
 - Preserve the `showOnLandingPage` contract and its required fields. The shared registries feed multiple views; project slugs also drive static case-study routes and the sitemap.
 - For a new case study, follow a neighboring entry: pair its typed metadata with its MDX component and named exports. Use `src/mdx-components.tsx` for shared presentation rather than embedding page-specific styling in the prose.
 - Supply the actual intrinsic `width` and `height` for every gallery image. Do not restore a generic aspect ratio: incorrect dimensions cause layout shifts. Keep alt text and captions aligned with the images.

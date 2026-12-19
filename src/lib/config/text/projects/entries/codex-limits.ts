@@ -5,48 +5,51 @@ import CaseStudyContent, {
 } from "../content/codex-limits.mdx";
 import type {ProjectsPageProject} from "../types";
 
-export const codexLimitsProject = {
+const githubUrl = "https://github.com/simonesiega/codex-limits";
+const npmUrl = "https://www.npmjs.com/package/@simonesiega/codex-limits";
+
+const project = {
   slug: "codex-limits",
   title: "Codex Limits",
   pinned: false,
   showOnLandingPage: true,
   landingPageDescription: "A cross-platform CLI for tracking Codex usage and limits",
-  githubUrl: "https://github.com/simonesiega/codex-limits",
+  githubUrl,
   demoUrls: [
     {
-      label: "npm Package",
-      href: "https://www.npmjs.com/package/@simonesiega/codex-limits",
+      label: "View on npm",
+      href: npmUrl,
     },
   ],
   showcaseAction: {
     kind: "external",
     label: "npm",
-    href: "https://www.npmjs.com/package/@simonesiega/codex-limits",
+    href: npmUrl,
   },
   developmentPeriod: "2026",
   keyPhrase,
   caseStudy: {
-    readTimeMinutes: 6,
+    readTimeMinutes: 8,
     quickFacts: [
       {
-        label: "Distribution",
-        value: "Cross-platform npm CLI",
+        label: "Type",
+        value: "Cross-platform CLI and terminal dashboard",
       },
       {
-        label: "Early adoption",
-        value: "1,500 downloads in 20 days",
+        label: "npm downloads",
+        value: "4,000+",
       },
       {
-        label: "Interfaces",
-        value: "Responsive TUI, text, and JSON",
+        label: "Stack",
+        value: "TypeScript, React, Ink, Bun",
+      },
+      {
+        label: "Runtime",
+        value: "Node.js 20+ on Linux, macOS, and Windows",
       },
       {
         label: "Integrations",
-        value: "OpenCode, pi, and Copilot CLI",
-      },
-      {
-        label: "Verification",
-        value: "180+ tests and packed-artifact checks",
+        value: "OpenCode, pi, and GitHub Copilot CLI",
       },
     ],
     gallery: [
@@ -54,10 +57,10 @@ export const codexLimitsProject = {
         src: "/projects/codex-limits/final-result-large.webp",
         width: 964,
         height: 783,
-        alt: "Codex Limits terminal dashboard showing usage windows and reset-credit coupons",
+        alt: "Codex Limits terminal dashboard showing usage limits, reset times, and available credits",
         caption: galleryCaptions[0],
-        thumbnailDescription: galleryThumbnailDescriptions?.[0],
-        href: "https://github.com/simonesiega/codex-limits",
+        thumbnailDescription: galleryThumbnailDescriptions[0],
+        href: githubUrl,
       },
       {
         src: "/projects/codex-limits/opencode-result.webp",
@@ -65,8 +68,8 @@ export const codexLimitsProject = {
         height: 937,
         alt: "Codex Limits read-only dashboard opened inside OpenCode",
         caption: galleryCaptions[1],
-        thumbnailDescription: galleryThumbnailDescriptions?.[1],
-        href: "https://github.com/simonesiega/codex-limits#agent-integrations",
+        thumbnailDescription: galleryThumbnailDescriptions[1],
+        href: `${githubUrl}#agent-integrations`,
       },
       {
         src: "/projects/codex-limits/npm-package.webp",
@@ -74,8 +77,8 @@ export const codexLimitsProject = {
         height: 880,
         alt: "Public npm page for the @simonesiega/codex-limits package",
         caption: galleryCaptions[2],
-        thumbnailDescription: galleryThumbnailDescriptions?.[2],
-        href: "https://www.npmjs.com/package/@simonesiega/codex-limits",
+        thumbnailDescription: galleryThumbnailDescriptions[2],
+        href: npmUrl,
       },
       {
         src: "/projects/codex-limits/publish-workflow.webp",
@@ -83,10 +86,12 @@ export const codexLimitsProject = {
         height: 746,
         alt: "Successful GitHub Actions workflow publishing Codex Limits to npm",
         caption: galleryCaptions[3],
-        thumbnailDescription: galleryThumbnailDescriptions?.[3],
-        href: "https://github.com/simonesiega/codex-limits/actions/workflows/publish.yml",
+        thumbnailDescription: galleryThumbnailDescriptions[3],
+        href: `${githubUrl}/actions/workflows/publish.yml`,
       },
     ],
     Content: CaseStudyContent,
   },
-} as const satisfies ProjectsPageProject;
+} as const;
+
+export const codexLimitsProject = project satisfies ProjectsPageProject;

@@ -1,150 +1,184 @@
 import {ProjectMdxRevealSection} from "@/components/projects/project-mdx-reveal-section";
 
 export const keyPhrase =
-  "A terminal utility for Codex usage that grew into my first public npm package, with automation and coding-agent integrations built on the same core.";
+  "I built a CLI to check my Codex usage and redeem reset credits without leaving the terminal. My first npm package has since passed 4,000 downloads.";
 
 export const galleryCaptions = [
-  "The responsive terminal dashboard combines Codex usage windows, reset times, and reset-credit coupons in one view.",
-  "The OpenCode adapter renders a local read-only view through /codex-limits without sending usage data to the LLM.",
-  "The public @simonesiega/codex-limits npm page, where the project moved from a personal script to an installable developer tool.",
-  "The release workflow validates the packed artifact before publishing it to npm with provenance.",
+  "The dashboard shows how much of each allowance is left, when it resets, and which reset credits are available.",
+  "Inside OpenCode, /codex-limits opens a local dialog. The command and the results stay out of the model’s conversation.",
+  "One npm package includes the CLI and the optional integrations for OpenCode, pi, and GitHub Copilot CLI.",
+  "The release workflow verifies the version tag and runs the platform and agent checks before publishing to npm.",
 ];
 
 export const galleryThumbnailDescriptions = [
-  "Codex Limits terminal dashboard.",
-  "Codex Limits inside OpenCode.",
-  "Codex Limits npm package page.",
-  "Successful npm publishing workflow.",
+  "Terminal dashboard",
+  "Usage inside OpenCode",
+  "Package on npm",
+  "Publishing with GitHub Actions",
 ];
 
 <ProjectMdxRevealSection>
 
-## Why I Built It
+## How much do I have left?
 
-**Stack:** TypeScript · Bun · Node.js · React · Ink · GitHub Actions · npm
+Before starting a longer task with Codex, I’d usually check how much of my allowance was left and how long I’d have to wait for the next reset.
 
-Checking my Codex allowance interrupted the same workflow every time. Usage windows and reset times were on the analytics page, while reset-credit coupons were visible in ChatGPT. Those coupons restore part of the available Codex usage before its normal reset.
+I could check both on the Codex analytics page. Then Codex introduced credits that let you reset your limits early. For the first few days, I could see how many I had but couldn’t find a way to use one. Even then, redeeming a credit meant another trip to the browser.
 
-I wanted one quick answer in the terminal, so I built a CLI for myself. Ten days after the first line of code, I published [@simonesiega/codex-limits](https://www.npmjs.com/package/@simonesiega/codex-limits), my first public npm package. It passed **1,500 downloads in its first 20 days**.
+I was already doing most of my work in the terminal. I figured I could fit the numbers on a few lines and handle the rest with a single command.
 
-Today the package includes a responsive terminal dashboard, plain-text and `JSON` commands, diagnostics, confirmed coupon redemption, and integrations for OpenCode, pi, and GitHub Copilot CLI.
-
-Publishing changed the standard for the project. It now had to survive different operating systems, Node.js versions, terminal dimensions, Codex installations, incomplete local state, and network failures—not only my machine.
+I started with a dashboard and a handful of commands for checking usage. Ten days after writing the first line of code, I published [**my first package on npm**](https://www.npmjs.com/package/@simonesiega/codex-limits).
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## One Interpretation of the Data
+## A week in the wrong place
 
-Codex Limits can receive live account information and can recover selected missing fields from local Codex session data. Local inspection is read-only and constrained by file-size, traversal, entry, and response limits.
+One of the more interesting bugs I encountered involved a percentage that was perfectly accurate. I’d just put it under the wrong heading.
 
-The precedence rule is deliberately narrow:
+Consider this simplified response from the [usage parser tests](https://github.com/simonesiega/codex-limits/blob/main/tests/package/core/usage-normalizer.test.ts).
 
-```text
-valid live value     -> use it
-missing live field   -> fill it from valid local state
-neither is reliable  -> return a warning, never an invented value
+```json
+{
+  "primary_window": {
+    "used_percent": 21,
+    "limit_window_seconds": 604800
+  },
+  "secondary_window": null
+}
 ```
 
-Both sources pass through one normalization layer. The `Ink` dashboard, text commands, documented `JSON`, diagnostics, and agent adapters all consume the resulting model instead of maintaining separate parsing or fallback logic.
+With 21% used, that leaves 79%. The question is whether that allowance has to last five hours or an entire week.
 
-This matters most when the upstream response is partial. A UI-specific fallback could disagree with automation even though both are describing the same account. Keeping data meaning in one place makes those disagreements harder to introduce.
+I’d assumed that `primary_window` represented the five-hour limit and `secondary_window` the weekly one. Here, though, the primary window lasts 604,800 seconds, exactly seven days. The parser now gives the declared duration priority over the field name, so the dashboard shows a single weekly limit with 79% remaining.
 
-</ProjectMdxRevealSection>
+What if a recent Codex session on disk contained a reading for the missing five-hour window?
 
-<ProjectMdxRevealSection>
+Filling in the gap would make two readings taken at different times look like a single snapshot of the account. I decided to leave the five-hour card out. The CLI only falls back to local usage data when it can’t identify any usage window in the live response.
 
-## Commands Have Different Powers
-
-The CLI uses a declarative registry rather than a large conditional entry point. Each command declares its metadata, argument rules, handler, required services, and one of three safety categories:
-
-- **read-only** for the dashboard, status, coupons, and doctor;
-- **local-write** for installing or removing recognized agent configuration;
-- **remote-mutation** for consuming a reset coupon.
-
-The router provides only the capabilities assigned to that category. A status command cannot consume a coupon because its handler never receives the service that performs the request.
-
-`codex-limits reset` is the only remote account mutation. It refreshes the available coupons, displays the selection, requires an interactive terminal and an explicit `y` or `yes`, and uses an idempotency key for the request. An unclear response is reported as unconfirmed rather than success.
-
-Sensitive values follow the same least-access approach. Tokens, account IDs, headers, cookies, private paths, raw files, and internal coupon identifiers stay out of normal output, diagnostics, public `JSON`, and rendering adapters. Preventing those values from reaching presentation code is safer than trying to redact every final string.
+Even then, the last entry in a session file isn’t necessarily the most recent one. The session reader compares timestamps to find the newest entry.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Coding-Agent Integrations
+## How small can a dashboard get?
 
-OpenCode was the first agent host I supported. It forced a useful constraint: the integration should display limits locally without turning private usage data into model context.
+If I had to scroll through the dashboard to find out when my allowance would reset, I’d have missed the point of building it. I wanted the essentials visible at a glance, whether I was working in a full-screen terminal or a small pane below my editor.
 
-The adapter receives a sanitized read-only result, renders its own host UI, and has no reset capability. It does not send a user prompt or limits data to the LLM. Once that contract worked, pi and GitHub Copilot CLI could follow it without duplicating Codex discovery or authentication logic.
+I built the interface in TypeScript with React and Ink. At startup, the dashboard chooses a layout based on the number of rows and columns available. Width was fairly straightforward to handle. Stacking the panels works well in a narrow terminal, but try the same thing in a wide, shallow pane and the reset credits disappear below the fold.
 
-Each integration registers a descriptor containing its metadata, environment guidance, installation, removal, and inspection behavior. Shared lifecycle commands operate on those descriptors instead of hard-coding every host. Adding another agent still requires host-specific rendering and configuration work, but not another implementation of the security-sensitive core.
+When space gets tight, the dashboard switches to a plain-text summary that prioritizes usage percentages and reset times. If only a few credits fit, a single line tells you how many more there are.
 
-</ProjectMdxRevealSection>
+One of the [rendering tests](https://github.com/simonesiega/codex-limits/blob/main/tests/package/tui/app.test.tsx) gives the dashboard six credits and a terminal just 20 columns wide and nine rows tall. It checks the height of the output and the width of every line, then cuts the terminal down to four rows and checks the height again.
 
-<ProjectMdxRevealSection>
-
-## Testing What Users Install
-
-A repository build is not the final npm product. Users receive a tarball with specific files, exports, declarations, executable metadata, and runtime assumptions.
-
-The package validator runs `npm pack`, inspects the resulting contents and public entry points, rejects development-only files, extracts the tarball, and smoke-tests the packed CLI and agent bundles. CI runs packed-runtime checks across Linux, Windows, and macOS. Separate compatibility jobs install real OpenCode, pi, and GitHub Copilot CLI hosts and exercise the generated integrations inside them.
-
-Releases use npm Trusted Publishing through GitHub Actions, with provenance instead of a long-lived npm token. The workflow publishes only after the version and validation gates pass.
-
-This was my first direct experience of the package itself being a test target. Source tests can pass while a missing declaration, wrong export, or excluded bundle still breaks the software people install.
+I doubt anyone would deliberately work in a terminal that small, but it’s a surprisingly good way to figure out what deserves the space.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## What Shipped
+## The difference between zero and unknown
 
-The current package provides:
+An earlier version of the coding agent integrations displayed 0% whenever the remaining allowance was unknown.
 
-- responsive TUI, plain-text, and machine-readable usage views;
-- reset times and reset-credit coupon status;
-- `codex-limits doctor` for safe environment and connectivity diagnostics;
-- coupon redemption by displayed index or earliest expiration, guarded by confirmation;
-- agent installation and removal commands;
-- OpenCode, pi, and GitHub Copilot CLI adapters;
-- support for Node.js 20 or newer on Windows, macOS, and Linux;
-- automated package validation and provenance-backed npm releases.
+If I’ve used up my allowance, I’ll check when it resets. If the CLI can’t get a reading, I’ll probably run `codex-limits doctor` to check whether it can find my local Codex data and reach the live service.
 
-The repository contains **more than 180 automated tests** across core behavior, commands, output contracts, safety rules, terminal rendering, and integration logic. The supported public interfaces are the CLI and documented `JSON`; internal core modules are not presented as a general-purpose JavaScript API.
+On screen, a simple “Unknown” is enough to tell those situations apart. When I added usage thresholds, I wanted shell scripts to be able to make the same distinction.
 
-</ProjectMdxRevealSection>
+Suppose you want to start a task only when you have at least 20% of your weekly allowance left.
 
-<ProjectMdxRevealSection>
+```bash
+codex-limits --json --threshold weekly=20
+```
 
-## What Changed for Me
+A script can make that decision from the exit code alone.
 
-Before this project, I treated a CLI mostly as an executable wrapper around internal code. A public command is closer to an API: names, flags, exit codes, `JSON` fields, installation paths, exports, and failure behavior can all become dependencies for somebody else.
+- `0` — At least 20% remains.
+- `1` — The command failed, for example because of an invalid argument.
+- `2` — Less than 20% remains.
+- `3` — The weekly percentage is unavailable.
 
-I also became more careful about where safety guarantees live. A comment saying “do not expose this value” is weaker than an interface that never provides the value. The same applies to mutation: a read path is easier to trust when it cannot reach the write operation at all.
-
-Codex Limits was the first project where maintenance felt different from adding features for myself. Compatibility, documentation, packaging, and predictable failures became product work.
+The [JSON format](https://github.com/simonesiega/codex-limits/blob/main/docs/guides/json-output.md) stays the same for codes `0`, `2`, and `3`. A script that needs more context can still inspect the available figures, reset times, and warnings.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Where It Goes Next
+## Spending a reset credit
 
-Future agent support should continue through the descriptor and read-only adapter model. I also want upstream response changes to stop at normalization: a new usage window or modified payload should require one focused update rather than coordinated edits to the TUI, CLI output, `JSON`, and every host integration.
+Until v1.0.0, the dashboard could show me my available credits, but I still had to open the browser to use one. Adding `codex-limits reset` finally closed that gap.
 
-Real-host compatibility tests will need to evolve as the supported agents do. The target is deliberately uneventful maintenance—one change in the correct layer while existing interfaces continue to behave as documented.
+For the first time, a command could change something on a user’s account. A bug in the dashboard might show an incorrect percentage. A bug here could spend a credit someone was saving for later.
+
+I wanted that distinction to be visible in the code. Here’s a simplified excerpt from the [command registry](https://github.com/simonesiega/codex-limits/blob/main/src/package/commands/command-registry.ts).
+
+```ts
+const status = createStatusCommand({io: runtime.io, usage: runtime.usage});
+const reset = createResetCommand({io: runtime.io, reset: runtime.reset});
+```
+
+Both handlers can read input and write output. Only the reset handler receives the function that redeems a credit.
+
+The same principle applies to the data they work with. The dashboard needs an expiration date and a number you can use to select a credit. The internal ID required to redeem it stays out of the display model and the public JSON.
+
+You can select a credit by number or let `codex-limits reset --soonest` choose the one closest to expiring. Either way, the CLI retrieves the latest list, shows you the selection, and waits for an explicit `y` or `yes` in an interactive terminal.
+
+The trickier decision was what to tell someone if the connection dropped after the request went out. The server might already have redeemed the credit. Reporting a failure could encourage a second attempt, potentially spending another one. In that case, the CLI reports the outcome as **unconfirmed**.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Links
+## A slash command that stays out of the conversation
 
-- [GitHub repository](https://github.com/simonesiega/codex-limits)
-- [npm package](https://www.npmjs.com/package/@simonesiega/codex-limits)
-- [Project documentation](https://github.com/simonesiega/codex-limits/tree/main/docs)
-- [Release history](https://github.com/simonesiega/codex-limits/releases)
+OpenCode was the first coding agent I integrated with. I spent enough time in its terminal interface that opening a separate shell to check my usage was starting to feel a lot like opening the browser.
+
+**Checking my remaining allowance shouldn’t consume any of it.**
+
+Asking the model would cost tokens, and I wanted the command to work even when I’d already hit my limit. So I registered `/codex-limits` as a local command. It opens a dialog with a read-only summary, without sending a prompt or any usage data to the model.
+
+I later added [pi and GitHub Copilot CLI](https://github.com/simonesiega/codex-limits/blob/main/docs/guides/agent-integrations.md). Each host handles commands and rendering differently, but all three use the same TypeScript core as the standalone CLI. That’s why the fix for weekly limits carried over to OpenCode without a second implementation.
+
+One of the [pi compatibility checks](https://github.com/simonesiega/codex-limits/blob/main/scripts/agent-compatibility/pi-host.ts) runs the command in a fresh session and then asks pi for the conversation history.
+
+The expected number of messages is **zero**.
+
+</ProjectMdxRevealSection>
+
+<ProjectMdxRevealSection>
+
+## What actually ends up on npm?
+
+Codex Limits passed **1,500 downloads in its first 20 days**. I’d spent most of my time thinking about what someone would see when they ran the command. Publishing it made me look more closely at everything that had to happen before that first run.
+
+The CLI and all three agent integrations ship in a single package. npm needs to locate the executable, OpenCode loads a plugin from the package root, and the other integrations have their own entry points. All of that can work in a local checkout even if the published archive is missing a file.
+
+After building and testing the project with Bun, I run `npm pack` and [validate the resulting archive](https://github.com/simonesiega/codex-limits/blob/main/scripts/validate-package.ts). The checks inspect the package contents and exports, install it locally and globally in isolated directories, and run it through `npx`. Some of those paths deliberately contain spaces or Unicode characters.
+
+GitHub Actions runs the packaged CLI on Linux, Windows, and macOS. Separate compatibility tests launch the actual coding agents, which occasionally means debugging the tests themselves.
+
+In [v1.4.0](https://github.com/simonesiega/codex-limits/releases/tag/v1.4.0), for instance, I had to fix a timing issue in the Copilot CLI check. The test was a little too eager to try `/codex-limits` and sent it before the host had finished registering the extension.
+
+Before publishing, the [release workflow](https://github.com/simonesiega/codex-limits/blob/main/.github/workflows/publish.yml) verifies that the Git tag matches the version in `package.json` and runs the test suite against that exact revision. I use npm Trusted Publishing so GitHub Actions can authenticate without storing a long-lived npm token. The resulting provenance attestation links the package back to the repository and workflow that produced it.
+
+</ProjectMdxRevealSection>
+
+<ProjectMdxRevealSection>
+
+## The part I didn’t expect to maintain
+
+When I was the only person using Codex Limits, I could rename a flag or reorganize the output whenever I felt like it.
+
+If I move a progress bar today, you’ll probably notice the next time you open the dashboard. If I change an exit code, you might only find out when a script you wrote six months ago starts making the wrong decision.
+
+I’ve come to think of the command line as an API in its own right. Even the difference between `2` and `3` can become part of someone else’s workflow.
+
+Even after **4,000 downloads**, my ideal interaction with Codex Limits still lasts about two seconds.
+
+Open the dashboard, glance at the numbers, and get back to work.
+
+[Source code](https://github.com/simonesiega/codex-limits) · [npm package](https://www.npmjs.com/package/@simonesiega/codex-limits) · [Documentation](https://github.com/simonesiega/codex-limits/blob/main/docs/README.md)
 
 </ProjectMdxRevealSection>
