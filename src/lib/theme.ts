@@ -47,10 +47,7 @@ export function applyThemePreference(preference: ThemePreference) {
     return;
   }
 
-  document.documentElement.setAttribute(
-    attributeName,
-    preference === themePreference.light ? themePreference.light : themePreference.dark
-  );
+  document.documentElement.setAttribute(attributeName, preference);
 }
 
 function applySystemTheme() {

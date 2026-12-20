@@ -14,7 +14,7 @@ import "./globals.css";
 
 const metadataBase = getSiteUrl();
 const structuredData = serializeJsonLd(createPortfolioStructuredData(metadataBase));
-const {owner, navigation, social, metadata: metadataConfig, analytics} = appConfig;
+const {owner, navigation, metadata: metadataConfig, analytics} = appConfig;
 const themeTransitionStyle = {
   "--theme-transition-duration": toMs(animationTimings.themeTransition.durationMs),
   "--theme-transition-easing": animationTimings.themeTransition.easing,
@@ -91,15 +91,7 @@ export default function RootLayout({
         <ScrollToTopOnRouteChange />
         <div className="fixed inset-x-0 top-0 z-50">
           <div className="mx-auto w-full max-w-[90rem] px-0 sm:px-8">
-            <Header
-              homeHref={navigation.homeHref}
-              ownerName={owner.name}
-              navItems={navigation.headerLinks}
-              navAriaLabel={navigation.ariaLabel}
-              githubUrl={social.githubUrl}
-              linkedinUrl={social.linkedinUrl}
-              socialLabels={social.labels}
-            />
+            <Header />
           </div>
         </div>
         <main

@@ -1,5 +1,3 @@
-"use client";
-
 import {useEffect, useRef} from "react";
 import {particleNetworkConfig} from "@/lib/animation/particle-network-config";
 import {clamp, randomInt} from "@/lib/animation/particle-network/math";
@@ -12,8 +10,7 @@ import type {
   Point,
 } from "@/lib/animation/particle-network/types";
 
-const {particleNetwork} = particleNetworkConfig;
-const {density, rendering, spawning} = particleNetwork;
+const {density, rendering, spawning} = particleNetworkConfig.particleNetwork;
 const slowMotionScale = 0.2;
 
 type ParticleNetworkState = {
@@ -33,11 +30,7 @@ function createInitialState(): ParticleNetworkState {
     isCanvasVisible: true,
     previousTime: 0,
     dimensions: {width: 0, height: 0},
-    colors: {
-      pointRgb: rendering.defaultColors.pointRgb,
-      linkRgb: rendering.defaultColors.linkRgb,
-      dustRgb: rendering.defaultColors.dustRgb,
-    },
+    colors: rendering.defaultColors,
     particles: [],
     dustParticles: [],
     centers: [],
@@ -46,7 +39,6 @@ function createInitialState(): ParticleNetworkState {
 
 export function useParticleNetwork() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stateRef = useRef<ParticleNetworkState>(createInitialState());
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -59,7 +51,7 @@ export function useParticleNetwork() {
       return;
     }
 
-    const state = stateRef.current;
+    const state = createInitialState();
     const targetFrameMs = 1000 / rendering.targetFps;
 
     const syncNetworkColors = () => {
@@ -165,8 +157,8 @@ export function useParticleNetwork() {
       state.animationFrame = 0;
     };
 
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
+    const syncAnimation = () => {
+      if (!shouldRunAnimation()) {
         stopAnimation();
         return;
       }
@@ -189,12 +181,7 @@ export function useParticleNetwork() {
 
         state.isCanvasVisible = entry.isIntersecting;
 
-        if (!state.isCanvasVisible) {
-          stopAnimation();
-          return;
-        }
-
-        startAnimation();
+        syncAnimation();
       },
       {threshold: 0.01}
     );
@@ -205,7 +192,7 @@ export function useParticleNetwork() {
       attributes: true,
       attributeFilter: ["data-theme"],
     });
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("visibilitychange", syncAnimation);
 
     resizeCanvas();
     syncNetworkColors();
@@ -217,7 +204,7 @@ export function useParticleNetwork() {
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       themeObserver.disconnect();
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("visibilitychange", syncAnimation);
     };
   }, []);
 

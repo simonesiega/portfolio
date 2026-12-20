@@ -121,7 +121,7 @@ test("unknown routes render the not-found recovery page", async ({page}) => {
 
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", {name: "Page not found"})).toBeVisible();
-  await expect(page.getByRole("navigation", {name: "Not found routes"})).toBeVisible();
+  await expect(page.getByRole("navigation", {name: "Page not found navigation"})).toBeVisible();
 });
 
 test("particle network responds to reduced-motion changes", async ({page}) => {

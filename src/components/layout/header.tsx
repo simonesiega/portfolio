@@ -18,41 +18,24 @@ import {
 } from "@/components/behavior/scroll/instant-scroll-reset";
 import {animationTimings} from "@/lib/animation/animation-timings";
 import {montserrat} from "@/lib/fonts";
-import type {HeaderLink} from "@/lib/config/app-config";
+import {appConfig} from "@/lib/config/app-config";
+import {InstantRouteLink} from "@/components/behavior/scroll/instant-route-link";
 
-function resolveActiveNavHref(path: string, navItems: readonly HeaderLink[]) {
-  const exactMatch = navItems.find((item) => item.href === path);
+const {owner, navigation, social} = appConfig;
+const {homeHref, headerLinks: navItems} = navigation;
 
-  if (exactMatch) {
-    return exactMatch.href;
+function resolveActiveNavHref(path: string) {
+  let active: string | null = null;
+  for (const {href} of navItems) {
+    if (path === href) return href;
+    if (path.startsWith(`${href}/`) && (!active || href.length > active.length)) {
+      active = href;
+    }
   }
-
-  return (
-    navItems
-      .filter((item) => path.startsWith(`${item.href}/`))
-      .sort((left, right) => right.href.length - left.href.length)[0]?.href ?? null
-  );
+  return active;
 }
 
-type HeaderProps = {
-  homeHref: string;
-  ownerName: string;
-  navItems: readonly HeaderLink[];
-  navAriaLabel: string;
-  githubUrl: string;
-  linkedinUrl: string;
-  socialLabels: {github: string; linkedin: string};
-};
-
-export function Header({
-  homeHref,
-  ownerName,
-  navItems,
-  navAriaLabel,
-  githubUrl,
-  linkedinUrl,
-  socialLabels,
-}: HeaderProps) {
+export function Header() {
   const pathname = usePathname();
   const containerRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
@@ -63,7 +46,7 @@ export function Header({
   const [indicatorMotion, setIndicatorMotion] = useState<"none" | "spawn" | "slide">("none");
   const [brandBounceActive, setBrandBounceActive] = useState(false);
 
-  const activeNavHref = resolveActiveNavHref(pathname, navItems);
+  const activeNavHref = resolveActiveNavHref(pathname);
   const previousActiveNavHrefRef = useRef<string | null>(activeNavHref);
 
   const measureIndicator = useCallback(() => {
@@ -120,7 +103,11 @@ export function Header({
       frameId = window.requestAnimationFrame(() => {
         const nextIndicator = measureIndicator();
         if (nextIndicator) {
-          setIndicator(nextIndicator);
+          setIndicator((current) =>
+            current?.left === nextIndicator.left && current.width === nextIndicator.width
+              ? current
+              : nextIndicator
+          );
         }
       });
     };
@@ -178,21 +165,10 @@ export function Header({
         setBrandBounceActive(true);
       });
     },
-    [homeHref, pathname]
-  );
-
-  const handleNavItemClick = useCallback(
-    (event: ReactMouseEvent<HTMLAnchorElement>, href: string) => {
-      if (!isPlainLeftClick(event)) {
-        return;
-      }
-
-      if (href !== pathname) {
-        beginRouteNavigationScrollMode();
-      }
-    },
     [pathname]
   );
+
+  const indicatorWidth = Math.max(indicator?.width ?? 0, 1);
 
   return (
     <header
@@ -205,10 +181,10 @@ export function Header({
           brandBounceActive ? "header-owner-repulse" : ""
         }`}
       >
-        <span className="inline-block">{ownerName}</span>
+        <span className="inline-block">{owner.name}</span>
       </Link>
 
-      <nav aria-label={navAriaLabel} className="ml-auto">
+      <nav aria-label={navigation.ariaLabel} className="ml-auto">
         <div className="flex items-center gap-3 min-[390px]:gap-4 sm:gap-6">
           <div
             ref={containerRef}
@@ -217,13 +193,10 @@ export function Header({
             {navItems.map((item) => {
               const isActive = activeNavHref === item.href;
               return (
-                <Link
+                <InstantRouteLink
                   key={item.href}
                   href={item.href}
                   scroll={false}
-                  onClick={(event) => {
-                    handleNavItemClick(event, item.href);
-                  }}
                   aria-current={isActive ? "page" : undefined}
                   className={`text-lg font-medium no-underline transition-colors duration-300 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ui-fg)] sm:text-xl ${
                     isActive
@@ -243,7 +216,7 @@ export function Header({
                   >
                     {item.label}
                   </span>
-                </Link>
+                </InstantRouteLink>
               );
             })}
 
@@ -254,9 +227,9 @@ export function Header({
                   ? "transition-[transform,width,opacity] duration-320 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   : ""
               } origin-left will-change-transform`}
-              width={Math.max(indicator?.width ?? 0, 1)}
+              width={indicatorWidth}
               height="1"
-              viewBox={`0 0 ${Math.max(indicator?.width ?? 0, 1)} 1`}
+              viewBox={`0 0 ${indicatorWidth} 1`}
               opacity={indicator ? 1 : 0}
               transform={`translate(${indicator?.left ?? 0} 0)`}
             >
@@ -271,11 +244,11 @@ export function Header({
           </div>
 
           <div className="hidden items-center gap-4 min-[390px]:flex sm:gap-6">
-            <SocialIconLink href={githubUrl} label={socialLabels.github}>
+            <SocialIconLink href={social.githubUrl} label={social.labels.github}>
               <FaGithub aria-hidden={true} className="h-6 w-6" />
             </SocialIconLink>
 
-            <SocialIconLink href={linkedinUrl} label={socialLabels.linkedin}>
+            <SocialIconLink href={social.linkedinUrl} label={social.labels.linkedin}>
               <FaLinkedinIn aria-hidden={true} className="h-6 w-6" />
             </SocialIconLink>
           </div>

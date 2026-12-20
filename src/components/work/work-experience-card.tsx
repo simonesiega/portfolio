@@ -1,5 +1,6 @@
 import Image from "next/image";
 import {ScrollReveal} from "@/components/animation/scroll-reveal";
+import {listingReveal} from "@/lib/animation/animation-timings";
 import {mediaConfig} from "@/lib/config/media";
 import type {WorkPageExperience} from "@/lib/config/text/work";
 
@@ -7,30 +8,14 @@ const {work: workMedia} = mediaConfig;
 
 type WorkExperienceCardProps = {
   experience: WorkPageExperience;
-  revealDelayMs: number;
-  revealInitialViewportDelayMs?: number;
-  revealDurationMs: number;
-  revealThreshold: number;
+  index: number;
   tagsAriaLabel: string;
 };
 
-export function WorkExperienceCard({
-  experience,
-  revealDelayMs,
-  revealInitialViewportDelayMs,
-  revealDurationMs,
-  revealThreshold,
-  tagsAriaLabel,
-}: WorkExperienceCardProps) {
+export function WorkExperienceCard({experience, index, tagsAriaLabel}: WorkExperienceCardProps) {
   return (
     <li>
-      <ScrollReveal
-        variant="fade-up"
-        delay={revealDelayMs}
-        initialViewportDelay={revealInitialViewportDelayMs}
-        duration={revealDurationMs}
-        threshold={revealThreshold}
-      >
+      <ScrollReveal {...listingReveal(index)}>
         <article>
           <header className="flex items-start gap-3.5">
             {experience.logoSrc ? (

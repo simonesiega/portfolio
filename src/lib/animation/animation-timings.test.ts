@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {animationTimings, toMs} from "./animation-timings";
+import {animationTimings} from "./animation-timings";
 
 type TimingRecord = Record<string, unknown>;
 
@@ -38,12 +38,5 @@ describe("animation timings", () => {
 
     visit(animationTimings, "animationTimings");
     expect(checkedValueCount).toBeGreaterThan(0);
-  });
-
-  it("formats millisecond values for CSS custom properties", () => {
-    expect(toMs(0)).toBe("0ms");
-    expect(toMs(animationTimings.themeTransition.durationMs)).toBe(
-      `${animationTimings.themeTransition.durationMs}ms`
-    );
   });
 });

@@ -9,16 +9,7 @@ import type {
 
 const {links} = particleNetworkConfig.particleNetwork;
 
-export function drawFrame({
-  context,
-  width,
-  height,
-  dt,
-  particles,
-  dustParticles,
-  centers,
-  colors,
-}: {
+type Frame = {
   context: CanvasRenderingContext2D;
   width: number;
   height: number;
@@ -27,32 +18,18 @@ export function drawFrame({
   dustParticles: DustParticle[];
   centers: Point[];
   colors: NetworkColors;
-}) {
-  context.clearRect(0, 0, width, height);
+};
 
-  updateParticles({
-    particles,
-    width,
-    height,
-    dt,
-    centers,
-  });
-  updateDustParticles({dustParticles, width, height, dt});
-
-  drawLinks({context, particles, colors});
-  drawPoints({context, particles, colors});
-  drawDust({context, dustParticles, colors});
+export function drawFrame(frame: Frame) {
+  frame.context.clearRect(0, 0, frame.width, frame.height);
+  updateParticles(frame);
+  updateDustParticles(frame);
+  drawLinks(frame);
+  drawPoints(frame);
+  drawDust(frame);
 }
 
-function drawLinks({
-  context,
-  particles,
-  colors,
-}: {
-  context: CanvasRenderingContext2D;
-  particles: Particle[];
-  colors: NetworkColors;
-}) {
+function drawLinks({context, particles, colors}: Frame) {
   const linkDistance = links.baseDistance;
   const linkDistanceSquared = linkDistance * linkDistance;
   const grid = buildSpatialGrid(particles, linkDistance);
@@ -102,15 +79,7 @@ function drawLinks({
   }
 }
 
-function drawPoints({
-  context,
-  particles,
-  colors,
-}: {
-  context: CanvasRenderingContext2D;
-  particles: Particle[];
-  colors: NetworkColors;
-}) {
+function drawPoints({context, particles, colors}: Frame) {
   for (const particle of particles) {
     const glowAlpha = 0.18;
     const dotAlpha = 0.58 + particle.depth * 0.32;
@@ -127,15 +96,7 @@ function drawPoints({
   }
 }
 
-function drawDust({
-  context,
-  dustParticles,
-  colors,
-}: {
-  context: CanvasRenderingContext2D;
-  dustParticles: DustParticle[];
-  colors: NetworkColors;
-}) {
+function drawDust({context, dustParticles, colors}: Frame) {
   for (const particle of dustParticles) {
     context.fillStyle = `rgba(${colors.dustRgb},${particle.alpha})`;
     context.beginPath();

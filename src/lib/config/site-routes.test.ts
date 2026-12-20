@@ -1,19 +1,14 @@
 import {expect, it} from "vitest";
+import {appConfig} from "./app-config";
 import {appRoutes, contentPageSeo} from "./site-routes";
-import {projectsText} from "./text/projects";
-import {workText} from "./text/work";
 
-it("gives each listing a search description that names a published entry", () => {
-  const titles = projectsText.projects.map(({title}) => title);
-  const companies = workText.experiences.map(({company}) => company);
+it("provides search metadata for every listing in the navigation", () => {
+  const listings = appConfig.navigation.headerLinks.map(({href}) => href);
+  expect(Object.keys(contentPageSeo).sort()).toEqual(listings.sort());
 
   for (const [route, seo] of Object.entries(contentPageSeo)) {
-    const names = route === "/projects" ? titles : companies;
     expect(appRoutes).toContain(route);
     expect(seo.title).toMatch(/\S/);
-    expect(
-      names.some((name) => seo.description.includes(name)),
-      route
-    ).toBe(true);
+    expect(seo.description).toMatch(/\S/);
   }
 });

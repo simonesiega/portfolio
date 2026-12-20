@@ -1,3 +1,9 @@
+const links = [
+  {label: "Home", href: "/"},
+  {label: "Projects", href: "/projects"},
+  {label: "Work", href: "/work"},
+] as const;
+
 export const systemText = {
   notFoundPage: {
     hero: {
@@ -8,14 +14,7 @@ export const systemText = {
     },
     body: {
       navigationAriaLabel: "Page not found navigation",
-      actions: {
-        backHomeLabel: "Home",
-        backHomeHref: "/",
-        openProjectsLabel: "Projects",
-        openProjectsHref: "/projects",
-        openWorkLabel: "Work",
-        openWorkHref: "/work",
-      },
+      links,
     },
   },
   errorPage: {
@@ -27,15 +26,8 @@ export const systemText = {
     },
     body: {
       navigationAriaLabel: "Error recovery",
-      actions: {
-        retryLabel: "Try again",
-        backHomeLabel: "Home",
-        backHomeHref: "/",
-        openProjectsLabel: "Projects",
-        openProjectsHref: "/projects",
-        openWorkLabel: "Work",
-        openWorkHref: "/work",
-      },
+      retryLabel: "Try again",
+      links,
     },
   },
 } as const;

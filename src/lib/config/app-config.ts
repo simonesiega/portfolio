@@ -44,7 +44,6 @@ export const appConfig = {
     labels: {
       github: "GitHub",
       linkedin: "LinkedIn",
-      x: "X / Twitter",
     },
   },
 
@@ -75,5 +74,3 @@ export const appConfig = {
     },
   },
 } as const;
-
-export type HeaderLink = (typeof appConfig.navigation.headerLinks)[number];

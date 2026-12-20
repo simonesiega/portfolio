@@ -6,41 +6,25 @@ import {montserrat} from "@/lib/fonts";
 export type SecondaryPageHeroProps = {
   sectionId: string;
   metaLabel?: string;
-  metaLabelClassName?: string;
-  metaLabelUppercase?: boolean;
-  metaLabelDelayMs?: number;
   title: ReactNode;
   titleClassName?: string;
-  subtitle?: ReactNode;
+  subtitle: ReactNode;
   subtitleClassName?: string;
   className?: string;
   animate?: boolean;
-  animateMetaLabel?: boolean;
 };
 
 export function SecondaryPageHero({
   sectionId,
-  metaLabel = "",
-  metaLabelClassName,
-  metaLabelUppercase = true,
-  metaLabelDelayMs,
+  metaLabel,
   title,
   titleClassName,
   subtitle,
   subtitleClassName,
   className,
   animate = true,
-  animateMetaLabel = animate,
 }: SecondaryPageHeroProps) {
   const {secondaryPageHero} = animationTimings;
-
-  const metaLabelContent = metaLabel ? (
-    <p
-      className={`${montserrat.className} text-xs font-semibold tracking-[0.18em] text-[var(--header-item-color)] ${metaLabelUppercase ? "uppercase" : "normal-case"} ${metaLabelClassName ?? ""}`}
-    >
-      {metaLabel}
-    </p>
-  ) : null;
 
   const titleContent = (
     <h1
@@ -51,55 +35,42 @@ export function SecondaryPageHero({
     </h1>
   );
 
-  const subtitleContent = subtitle ? (
+  const subtitleContent = (
     <p
       className={`${montserrat.className} max-w-3xl text-xs font-medium tracking-tight text-[var(--header-item-color)]/80 sm:text-sm ${subtitleClassName ?? ""}`}
     >
       {subtitle}
     </p>
-  ) : null;
+  );
 
   return (
     <section
       aria-labelledby={sectionId}
       className={`max-w-3xl space-y-0 pt-5 pb-4 sm:pt-7 sm:pb-5 ${className ?? ""}`}
     >
-      {metaLabelContent && animateMetaLabel ? (
-        <ScrollReveal
-          variant="fade-down"
-          delay={metaLabelDelayMs}
-          duration={secondaryPageHero.metaLabel.durationMs}
-        >
-          {metaLabelContent}
+      {metaLabel ? (
+        <ScrollReveal variant="fade-down" {...secondaryPageHero.metaLabel}>
+          <p
+            className={`${montserrat.className} text-xs font-semibold tracking-[0.18em] text-[var(--header-item-color)] normal-case opacity-80`}
+          >
+            {metaLabel}
+          </p>
         </ScrollReveal>
-      ) : (
-        metaLabelContent
-      )}
+      ) : null}
 
       {animate ? (
-        <ScrollReveal
-          variant="fade-up"
-          delay={secondaryPageHero.title.delayMs}
-          duration={secondaryPageHero.title.durationMs}
-        >
-          {titleContent}
-        </ScrollReveal>
+        <ScrollReveal {...secondaryPageHero.title}>{titleContent}</ScrollReveal>
       ) : (
         titleContent
       )}
 
-      {subtitleContent && animate ? (
-        <ScrollReveal
-          variant="fade-up"
-          delay={secondaryPageHero.subtitle.delayMs}
-          duration={secondaryPageHero.subtitle.durationMs}
-          className="pt-1 sm:pt-1.5"
-        >
+      {animate ? (
+        <ScrollReveal {...secondaryPageHero.subtitle} className="pt-1 sm:pt-1.5">
           {subtitleContent}
         </ScrollReveal>
-      ) : subtitleContent ? (
+      ) : (
         <div className="pt-1 sm:pt-1.5">{subtitleContent}</div>
-      ) : null}
+      )}
     </section>
   );
 }

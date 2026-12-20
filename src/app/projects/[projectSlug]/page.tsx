@@ -5,7 +5,7 @@ import {FiArrowUpRight} from "react-icons/fi";
 import {ScrollReveal} from "@/components/animation/scroll-reveal";
 import {ProjectImageGallery} from "@/components/projects/project-image-gallery";
 import {SecondaryPageLayout} from "@/components/secondary-page/secondary-page-layout";
-import {animationTimings} from "@/lib/animation/animation-timings";
+import {contentReveal} from "@/lib/animation/animation-timings";
 import {getProjectBySlug, getProjectCaseStudyHref, projectsText} from "@/lib/config/text/projects";
 import {geistSans} from "@/lib/fonts";
 import {createContentPageMetadata} from "@/lib/metadata";
@@ -41,21 +41,20 @@ export async function generateMetadata(props: ProjectCaseStudyPageProps): Promis
 export default async function ProjectCaseStudyPage(props: ProjectCaseStudyPageProps) {
   const project = await resolveProject(props);
 
-  const {projectCaseStudy} = animationTimings;
   const CaseStudyContent = project.caseStudy.Content;
-  const getContentRevealDelayMs = (index: number) =>
-    projectCaseStudy.content.delayMs + index * projectCaseStudy.content.stepDelayMs;
-  const getContentInitialViewportDelayMs = (index: number) =>
-    projectCaseStudy.content.initialViewportDelayMs + index * projectCaseStudy.content.stepDelayMs;
+  const links = [
+    ...(project.githubUrl
+      ? [{href: project.githubUrl, label: projectsText.caseStudyPage.githubLabel}]
+      : []),
+    ...(project.demoUrls ?? []),
+  ];
 
   return (
     <SecondaryPageLayout
       hero={{
         sectionId: `${project.slug}-case-study-heading`,
         metaLabel: `${project.caseStudy.readTimeMinutes} ${projectsText.caseStudyPage.minReadSuffix}`,
-        metaLabelClassName: "opacity-80",
-        metaLabelUppercase: false,
-        metaLabelDelayMs: projectCaseStudy.metaLabel.delayMs,
+        animate: false,
         title: (
           <ViewTransition
             name={`project-title-${project.slug}`}
@@ -79,17 +78,9 @@ export default async function ProjectCaseStudyPage(props: ProjectCaseStudyPagePr
           "max-w-[31rem] text-[0.98rem] text-[var(--ui-fg-muted)] sm:text-[1.08rem]",
         className: "-mt-3 mx-auto w-full max-w-[44rem] sm:-mt-4",
       }}
-      animateHero={false}
-      animateHeroMetaLabel
     >
       <article className="mx-auto w-full max-w-[44rem] space-y-8 pt-4 pb-24 sm:space-y-10 sm:pt-5">
-        <ScrollReveal
-          variant="fade-up"
-          delay={getContentRevealDelayMs(0)}
-          initialViewportDelay={getContentInitialViewportDelayMs(0)}
-          duration={projectCaseStudy.content.durationMs}
-          threshold={projectCaseStudy.content.threshold}
-        >
+        <ScrollReveal {...contentReveal(0)}>
           <section
             aria-label={projectsText.caseStudyPage.projectSummaryAriaLabel}
             className="space-y-3"
@@ -110,29 +101,15 @@ export default async function ProjectCaseStudyPage(props: ProjectCaseStudyPagePr
               ))}
             </dl>
             <div className="flex flex-wrap items-center gap-4 pt-0.5">
-              {project.githubUrl ? (
+              {links.map(({href, label}) => (
                 <a
-                  href={project.githubUrl}
+                  key={href}
+                  href={href}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`${geistSans.className} group inline-flex items-center gap-1.5 text-[0.84rem] font-medium text-[var(--ui-fg)] transition-colors duration-300 hover:text-[var(--header-item-hover-color)]`}
                 >
-                  {projectsText.caseStudyPage.githubLabel}
-                  <FiArrowUpRight
-                    aria-hidden={true}
-                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </a>
-              ) : null}
-              {project.demoUrls?.map((demo) => (
-                <a
-                  key={demo.href}
-                  href={demo.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${geistSans.className} group inline-flex items-center gap-1.5 text-[0.84rem] font-medium text-[var(--ui-fg)] transition-colors duration-300 hover:text-[var(--header-item-hover-color)]`}
-                >
-                  {demo.label}
+                  {label}
                   <FiArrowUpRight
                     aria-hidden={true}
                     className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -144,13 +121,7 @@ export default async function ProjectCaseStudyPage(props: ProjectCaseStudyPagePr
         </ScrollReveal>
 
         {project.caseStudy.gallery?.length ? (
-          <ScrollReveal
-            variant="fade-up"
-            delay={getContentRevealDelayMs(1)}
-            initialViewportDelay={getContentInitialViewportDelayMs(1)}
-            duration={projectCaseStudy.content.durationMs}
-            threshold={projectCaseStudy.content.threshold}
-          >
+          <ScrollReveal {...contentReveal(1)}>
             <ProjectImageGallery key={project.slug} images={project.caseStudy.gallery} />
           </ScrollReveal>
         ) : null}

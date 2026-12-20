@@ -1,7 +1,7 @@
 import {ViewTransition} from "react";
 import {InstantRouteLink} from "@/components/behavior/scroll/instant-route-link";
 import {ScrollReveal} from "@/components/animation/scroll-reveal";
-import {animationTimings} from "@/lib/animation/animation-timings";
+import {listingReveal} from "@/lib/animation/animation-timings";
 import {appConfig} from "@/lib/config/app-config";
 import {montserrat} from "@/lib/fonts";
 import {
@@ -12,52 +12,32 @@ import {
 import {pageColumnClassName} from "@/lib/layout-classes";
 import {PROJECT_DETAIL_SHARE, PROJECT_DETAIL_TRANSITION_TYPE} from "@/lib/view-transition";
 
-type ProjectsShowcaseSectionProps = {
-  projects: readonly ProjectsPageProject[];
-  labels: typeof projectsText.sections;
-};
-
-function getProjectInfoMailHref(
-  projectTitle: string,
-  mailSubjectPrefix: string,
-  contactEmail: string
-) {
-  const subject = encodeURIComponent(`${mailSubjectPrefix} - ${projectTitle}`);
-  return `mailto:${contactEmail}?subject=${subject}`;
+function getProjectInfoMailHref(projectTitle: string) {
+  const subject = encodeURIComponent(
+    `${projectsText.sections.mailSubjectPrefix} - ${projectTitle}`
+  );
+  return `mailto:${appConfig.contact.email}?subject=${subject}`;
 }
 
-export function ProjectsShowcaseSection({projects, labels}: ProjectsShowcaseSectionProps) {
+export function ProjectsShowcaseSection() {
+  const projects: readonly ProjectsPageProject[] = projectsText.projects;
   const {
     projectsAriaLabel,
     openCaseStudyLabel,
-    mailSubjectPrefix,
     mailAriaLabelPrefix,
     githubAriaLabelPrefix,
     githubAriaLabelSuffix,
     githubLinkLabel,
     pinnedLabel,
-  } = labels;
-  const {secondaryPageItem} = animationTimings;
-  const contactEmail = appConfig.contact.email;
+  } = projectsText.sections;
 
   return (
     <section aria-label={projectsAriaLabel} className={`${pageColumnClassName} pt-5 pb-20 sm:pt-7`}>
       <ul className="space-y-7 sm:space-y-8">
         {projects.map((project, index) => {
-          const revealDelay =
-            secondaryPageItem.delayMs + (index % 2) * secondaryPageItem.stepDelayMs;
-          const initialViewportDelay =
-            secondaryPageItem.delayMs + index * secondaryPageItem.stepDelayMs;
-
           return (
             <li key={project.slug}>
-              <ScrollReveal
-                variant="fade-up"
-                delay={revealDelay}
-                initialViewportDelay={initialViewportDelay}
-                duration={secondaryPageItem.durationMs}
-                threshold={secondaryPageItem.threshold}
-              >
+              <ScrollReveal {...listingReveal(index)}>
                 <article className="project-showcase-item group relative pl-5 sm:pl-6">
                   <span
                     aria-hidden={true}
@@ -126,11 +106,7 @@ export function ProjectsShowcaseSection({projects, labels}: ProjectsShowcaseSect
                         <a
                           href={
                             project.showcaseAction.kind === "contact"
-                              ? getProjectInfoMailHref(
-                                  project.title,
-                                  mailSubjectPrefix,
-                                  contactEmail
-                                )
+                              ? getProjectInfoMailHref(project.title)
                               : project.showcaseAction.href
                           }
                           target={project.showcaseAction.kind === "external" ? "_blank" : undefined}

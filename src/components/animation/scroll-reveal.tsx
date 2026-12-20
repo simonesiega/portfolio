@@ -8,9 +8,9 @@ type Variant = "fade-up" | "fade-down" | "fade-in";
 interface ScrollRevealProps {
   children: ReactNode;
   variant?: Variant;
-  delay?: number;
-  initialViewportDelay?: number;
-  duration?: number;
+  delayMs?: number;
+  initialViewportDelayMs?: number;
+  durationMs: number;
   threshold?: number;
   className?: string;
 }
@@ -20,16 +20,17 @@ type ScrollRevealStyle = CSSProperties & {
   "--sr-duration": string;
 };
 
+const {scrollRevealDefaults} = animationTimings;
+
 export function ScrollReveal({
   children,
   variant = "fade-up",
-  delay = 0,
-  initialViewportDelay,
-  duration = animationTimings.scrollRevealDefaults.durationMs,
-  threshold = animationTimings.scrollRevealDefaults.threshold,
+  delayMs = 0,
+  initialViewportDelayMs,
+  durationMs,
+  threshold = scrollRevealDefaults.threshold,
   className = "",
 }: ScrollRevealProps) {
-  const {scrollRevealDefaults} = animationTimings;
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,12 +38,7 @@ export function ScrollReveal({
     if (!el) return;
 
     const prefersReduced = window.matchMedia(scrollRevealDefaults.reducedMotionQuery).matches;
-    if (prefersReduced) {
-      el.classList.add("scroll-reveal--visible");
-      return;
-    }
-
-    if (typeof IntersectionObserver === "undefined") {
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
       el.classList.add("scroll-reveal--visible");
       return;
     }
@@ -89,8 +85,8 @@ export function ScrollReveal({
       ([entry]) => {
         if (!entry?.isIntersecting) return;
 
-        if (initialViewportDelay !== undefined && !hasScrolled) {
-          el.style.setProperty("--sr-delay", toMs(initialViewportDelay));
+        if (initialViewportDelayMs !== undefined && !hasScrolled) {
+          el.style.setProperty("--sr-delay", toMs(initialViewportDelayMs));
         }
 
         scheduleReveal();
@@ -112,16 +108,11 @@ export function ScrollReveal({
       window.cancelAnimationFrame(revealFrameId);
       observer.disconnect();
     };
-  }, [
-    initialViewportDelay,
-    threshold,
-    scrollRevealDefaults.reducedMotionQuery,
-    scrollRevealDefaults.rootMargin,
-  ]);
+  }, [initialViewportDelayMs, threshold]);
 
   const style: ScrollRevealStyle = {
-    "--sr-delay": toMs(delay),
-    "--sr-duration": toMs(duration),
+    "--sr-delay": toMs(delayMs),
+    "--sr-duration": toMs(durationMs),
   };
 
   return (
