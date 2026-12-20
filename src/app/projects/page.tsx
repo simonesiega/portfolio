@@ -8,25 +8,20 @@ import {secondaryListingHero} from "@/lib/layout-classes";
 import {createContentPageMetadata} from "@/lib/metadata";
 
 export default function ProjectsPage() {
-  const {hero, sections, projects} = projectsText;
-
   return (
     <div className="relative overflow-x-clip">
       <ParticleNetwork />
 
       <div className="relative z-10">
-        <SecondaryPageLayout hero={{...hero, ...secondaryListingHero}}>
-          <ProjectsShowcaseSection projects={projects} labels={sections} />
+        <SecondaryPageLayout hero={{...projectsText.hero, ...secondaryListingHero}}>
+          <ProjectsShowcaseSection />
         </SecondaryPageLayout>
       </div>
     </div>
   );
 }
 
-const projectsSeo = contentPageSeo["/projects"];
-
 export const metadata: Metadata = createContentPageMetadata({
   route: "/projects",
-  title: projectsSeo.title,
-  description: projectsSeo.description,
+  ...contentPageSeo["/projects"],
 });

@@ -40,7 +40,6 @@ export function applyThemePreference(preference: ThemePreference) {
     return;
   }
 
-  // Keep the selected mode across client navigations even when storage is blocked.
   document.documentElement.setAttribute(preferenceAttributeName, preference);
 
   if (preference === themePreference.system) {
@@ -48,10 +47,7 @@ export function applyThemePreference(preference: ThemePreference) {
     return;
   }
 
-  document.documentElement.setAttribute(
-    attributeName,
-    preference === themePreference.light ? themePreference.light : themePreference.dark
-  );
+  document.documentElement.setAttribute(attributeName, preference);
 }
 
 function applySystemTheme() {

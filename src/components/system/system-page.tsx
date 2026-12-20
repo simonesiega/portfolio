@@ -3,28 +3,11 @@ import {Fragment, type ReactNode} from "react";
 import {RouteReveal} from "@/components/animation/route-reveal";
 import {SecondaryFooter} from "@/components/secondary-page/secondary-footer";
 import {animationTimings} from "@/lib/animation/animation-timings";
+import type {systemText} from "@/lib/config/text/system";
 import {montserrat} from "@/lib/fonts";
 import {pageColumnClassName, pageContentClassName, pageFrameClassName} from "@/lib/layout-classes";
 
-type SystemPageContent = {
-  hero: {
-    sectionId: string;
-    eyebrow: string;
-    title: string;
-    subtitle: string;
-  };
-  body: {
-    navigationAriaLabel: string;
-    actions: {
-      backHomeLabel: string;
-      backHomeHref: string;
-      openProjectsLabel: string;
-      openProjectsHref: string;
-      openWorkLabel: string;
-      openWorkHref: string;
-    };
-  };
-};
+type SystemPageContent = (typeof systemText)[keyof typeof systemText];
 
 type SystemPageProps = {
   content: SystemPageContent;
@@ -37,21 +20,14 @@ export const systemPageActionClassName =
 export function SystemPage({content, leadingAction}: SystemPageProps) {
   const {routeReveal, secondaryPageItem} = animationTimings;
   const {hero, body} = content;
-  const {actions} = body;
-  const hasLeadingAction = leadingAction !== undefined && leadingAction !== null;
-  const links = [
-    {label: actions.backHomeLabel, href: actions.backHomeHref},
-    {label: actions.openProjectsLabel, href: actions.openProjectsHref},
-    {label: actions.openWorkLabel, href: actions.openWorkHref},
-  ];
+  const hasLeadingAction = leadingAction != null;
 
   return (
     <div className="relative overflow-x-clip">
       <div className={`relative z-10 ${pageFrameClassName}`}>
         <RouteReveal
-          variant="fade-up"
-          delay={secondaryPageItem.delayMs}
-          duration={secondaryPageItem.durationMs}
+          delayMs={secondaryPageItem.delayMs}
+          durationMs={secondaryPageItem.durationMs}
           threshold={secondaryPageItem.threshold}
           className="my-auto w-full"
         >
@@ -81,7 +57,7 @@ export function SystemPage({content, leadingAction}: SystemPageProps) {
                 className={`${montserrat.className} flex items-center gap-2 pt-2 text-[0.92rem] leading-relaxed font-semibold text-[var(--header-item-color)] sm:text-[0.96rem]`}
               >
                 {leadingAction}
-                {links.map((link, index) => (
+                {body.links.map((link, index) => (
                   <Fragment key={link.href}>
                     {hasLeadingAction || index > 0 ? (
                       <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
@@ -98,12 +74,7 @@ export function SystemPage({content, leadingAction}: SystemPageProps) {
           </section>
         </RouteReveal>
 
-        <RouteReveal
-          variant="fade-in"
-          duration={routeReveal.durationMs}
-          threshold={routeReveal.threshold}
-          className="mt-auto"
-        >
+        <RouteReveal variant="fade-in" {...routeReveal} className="mt-auto">
           <SecondaryFooter />
         </RouteReveal>
       </div>

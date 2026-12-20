@@ -1,14 +1,14 @@
 import Image from "next/image";
 import type {ComponentType} from "react";
-import {FileDown} from "lucide-react";
+import {FileDown, Mail} from "lucide-react";
 import {FiArrowUpRight} from "react-icons/fi";
-import {FaGithub, FaLinkedinIn, FaXTwitter} from "react-icons/fa6";
+import {FaGithub, FaLinkedinIn} from "react-icons/fa6";
 import {InstantRouteLink} from "@/components/behavior/scroll/instant-route-link";
 import {RouteReveal} from "@/components/animation/route-reveal";
 import {ScrollReveal} from "@/components/animation/scroll-reveal";
 import {AboutInterestImages} from "@/components/home/about-interest-images";
 import {PrimaryFooter} from "@/components/home/primary-footer";
-import {animationTimings} from "@/lib/animation/animation-timings";
+import {animationTimings, contentReveal} from "@/lib/animation/animation-timings";
 import {mediaConfig} from "@/lib/config/media";
 import {homeText, type HomeIntroSocialIconKey} from "@/lib/config/text/home";
 import {montserrat} from "@/lib/fonts";
@@ -25,31 +25,19 @@ const socialIcons: Record<
   resume: FileDown,
   linkedin: FaLinkedinIn,
   github: FaGithub,
-  x: FaXTwitter,
+  email: Mail,
 };
 
 export default function Home() {
-  const getSectionRevealDelayMs = (index: number) =>
-    homeIntro.section.delayMs + index * homeIntro.section.stepDelayMs;
-  const getSectionInitialViewportDelayMs = (index: number) =>
-    homeIntro.section.initialViewportDelayMs + index * homeIntro.section.stepDelayMs;
   const aboutSectionIndex = 3;
-  const aboutImagesSectionIndex = aboutSectionIndex + 1;
-  const aboutImageRevealDelayMs = getSectionRevealDelayMs(aboutImagesSectionIndex);
-  const aboutImageInitialViewportDelayMs =
-    getSectionInitialViewportDelayMs(aboutImagesSectionIndex);
+  const aboutImages = contentReveal(aboutSectionIndex + 1);
 
   return (
     <div className="relative overflow-x-clip">
       <div className={`relative z-10 ${pageFrameClassName}`}>
         <div className={`${pageContentClassName} flex min-h-full flex-1 flex-col`}>
           <section className={`${pageColumnClassName} pt-10 pb-12 sm:pt-8 sm:pb-16 lg:pt-10`}>
-            <RouteReveal
-              variant="fade-up"
-              delay={homeIntro.hero.image.delayMs}
-              duration={homeIntro.hero.image.durationMs}
-              threshold={homeIntro.hero.image.threshold}
-            >
+            <RouteReveal {...homeIntro.hero.image}>
               <Image
                 src={intro.profileImage.src}
                 alt={intro.profileImage.alt}
@@ -60,12 +48,7 @@ export default function Home() {
               />
             </RouteReveal>
 
-            <RouteReveal
-              variant="fade-up"
-              delay={homeIntro.hero.name.delayMs}
-              duration={homeIntro.hero.name.durationMs}
-              threshold={homeIntro.hero.name.threshold}
-            >
+            <RouteReveal {...homeIntro.hero.name}>
               <h1
                 className={`${montserrat.className} mt-6 text-[1.55rem] leading-tight font-bold tracking-[-0.02em] text-[var(--ui-fg)]`}
               >
@@ -73,12 +56,7 @@ export default function Home() {
               </h1>
             </RouteReveal>
 
-            <RouteReveal
-              variant="fade-up"
-              delay={homeIntro.hero.bio.delayMs}
-              duration={homeIntro.hero.bio.durationMs}
-              threshold={homeIntro.hero.bio.threshold}
-            >
+            <RouteReveal {...homeIntro.hero.bio}>
               <p className="mt-5 max-w-[33rem] text-[1.26rem] leading-[1.18] font-semibold tracking-[-0.005em] text-[color-mix(in_srgb,var(--header-item-color)_82%,#6f7f95)] sm:text-[1.36rem]">
                 {intro.bioLines.map((line, index) => (
                   <span key={line} className="block">
@@ -89,12 +67,7 @@ export default function Home() {
               </p>
             </RouteReveal>
 
-            <RouteReveal
-              variant="fade-up"
-              delay={homeIntro.hero.social.delayMs}
-              duration={homeIntro.hero.social.durationMs}
-              threshold={homeIntro.hero.social.threshold}
-            >
+            <RouteReveal {...homeIntro.hero.social}>
               <div className="mt-8 flex items-center gap-8 text-[1.45rem] text-[color-mix(in_srgb,var(--header-item-color)_86%,#6f7f95)]">
                 {intro.socialLinks.map((link) => {
                   const Icon = socialIcons[link.icon];
@@ -118,14 +91,7 @@ export default function Home() {
               </div>
             </RouteReveal>
 
-            <ScrollReveal
-              variant="fade-up"
-              delay={getSectionRevealDelayMs(0)}
-              initialViewportDelay={getSectionInitialViewportDelayMs(0)}
-              duration={homeIntro.section.durationMs}
-              threshold={homeIntro.section.threshold}
-              className="mt-12 sm:mt-14"
-            >
+            <ScrollReveal {...contentReveal(0)} className="mt-12 sm:mt-14">
               <div className="flex items-center gap-5">
                 <h2
                   className={`${montserrat.className} text-[0.76rem] font-bold tracking-[0.14em] text-[var(--header-item-color)]/82`}
@@ -157,14 +123,7 @@ export default function Home() {
               </div>
             </ScrollReveal>
 
-            <ScrollReveal
-              variant="fade-up"
-              delay={getSectionRevealDelayMs(1)}
-              initialViewportDelay={getSectionInitialViewportDelayMs(1)}
-              duration={homeIntro.section.durationMs}
-              threshold={homeIntro.section.threshold}
-              className="mt-10 sm:mt-12"
-            >
+            <ScrollReveal {...contentReveal(1)} className="mt-10 sm:mt-12">
               <InstantRouteLink
                 href={intro.projects.seeAllHref}
                 className={`${montserrat.className} inline-flex text-[0.76rem] font-bold tracking-[0.14em] text-[var(--header-item-color)]/82 underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none`}
@@ -190,14 +149,7 @@ export default function Home() {
               </div>
             </ScrollReveal>
 
-            <ScrollReveal
-              variant="fade-up"
-              delay={getSectionRevealDelayMs(2)}
-              initialViewportDelay={getSectionInitialViewportDelayMs(2)}
-              duration={homeIntro.section.durationMs}
-              threshold={homeIntro.section.threshold}
-              className="mt-10 sm:mt-12"
-            >
+            <ScrollReveal {...contentReveal(2)} className="mt-10 sm:mt-12">
               <InstantRouteLink
                 href={intro.works.seeAllHref}
                 className={`${montserrat.className} inline-flex text-[0.76rem] font-bold tracking-[0.14em] text-[var(--header-item-color)]/82 underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none`}
@@ -235,14 +187,7 @@ export default function Home() {
               </div>
             </ScrollReveal>
 
-            <ScrollReveal
-              variant="fade-up"
-              delay={getSectionRevealDelayMs(aboutSectionIndex)}
-              initialViewportDelay={getSectionInitialViewportDelayMs(aboutSectionIndex)}
-              duration={homeIntro.section.durationMs}
-              threshold={homeIntro.section.threshold}
-              className="mt-10 sm:mt-12"
-            >
+            <ScrollReveal {...contentReveal(aboutSectionIndex)} className="mt-10 sm:mt-12">
               <h2
                 className={`${montserrat.className} text-[0.76rem] font-bold tracking-[0.14em] text-[var(--header-item-color)]/82`}
               >
@@ -256,16 +201,12 @@ export default function Home() {
 
             <AboutInterestImages
               images={intro.about.images}
-              delayMs={aboutImageRevealDelayMs}
-              initialViewportDelayMs={aboutImageInitialViewportDelayMs}
+              delayMs={aboutImages.delayMs}
+              initialViewportDelayMs={aboutImages.initialViewportDelayMs}
             />
           </section>
 
-          <RouteReveal
-            variant="fade-in"
-            duration={routeReveal.durationMs}
-            threshold={routeReveal.threshold}
-          >
+          <RouteReveal variant="fade-in" {...routeReveal}>
             <PrimaryFooter />
           </RouteReveal>
         </div>

@@ -1,139 +1,129 @@
 import {ProjectMdxRevealSection} from "@/components/projects/project-mdx-reveal-section";
 
 export const keyPhrase =
-  "My first Rust project: a hand-written expression parser where a custom grammar controls precedence, associativity, and error handling.";
+  "Curious about what makes Rust so popular, I built a parser around my own context-free grammar to understand how computers evaluate mathematical expressions.";
 
 export const galleryCaptions = [
-  "Raw input becomes typed tokens, then passes through a grammar-shaped parser that evaluates the expression or returns a structured error.",
+  "The tokenizer splits the input into numbers and symbols. The parser evaluates the expression as it reads those tokens.",
 ];
 
 <ProjectMdxRevealSection>
 
-## Overview
+## Why does the calculator wait?
 
-**Stack:** Rust · Recursive-descent parsing · CLI · Docker
+I’d written most of my code in Java and Python when I started hearing about Rust everywhere, especially in systems programming. I wanted to see what all the fuss was about, so I went looking for a first project I could finish in a few weeks.
 
-Before this project, most of my programming experience was in Java and Python. I wanted to try systems programming and understand ownership, borrowing, and explicit error handling in a program large enough for those ideas to matter.
+A calculator seemed like a good fit. I’d spent years working through expressions like this one on paper without ever wondering how I’d teach a computer to do it.
 
-I spent about a month building CFG Parser, a command-line calculator that tokenizes, parses, and evaluates arithmetic expressions. I wrote the grammar, tokenizer, and parser by hand rather than using a parser generator or calculator library.
-
-The resulting language supports real numbers, nested parentheses, unary negation, implicit multiplication, exponentiation, n-th roots, and separate syntax and mathematical errors.
-
-Calculating the answer was familiar. What interested me was encoding _why_ one operation must happen before another—and making invalid input fail at the layer that could explain it.
-
-</ProjectMdxRevealSection>
-
-<ProjectMdxRevealSection>
-
-## From Grammar to Code
-
-The implementation has two stages. The tokenizer scans the input and creates a `Vec<Token>` containing numbers, operators, parentheses, and the final `=` delimiter. The parser then consumes those tokens through five grammar levels:
-
-1. `F` validates a complete formula ending in `=`.
-2. `E` handles addition and subtraction.
-3. `P` handles multiplication, division, and implicit multiplication.
-4. `U` handles exponentiation and n-th roots.
-5. `B` handles numbers, unary negation, and parenthesized expressions.
-
-Each level calls the one below it before applying its own operators. Addition therefore receives values only after multiplication and powers have been resolved; precedence follows from the call structure instead of a table of special cases.
-
-Powers and roots recurse on their right-hand side, making them right-associative. For example:
-
-```text
-2^3^2 =
+```bash
+cargo run --release -- "2 + 3 * 4 ="
 ```
 
-is evaluated as `2^(3^2)`, producing `512`, rather than `(2^3)^2`.
+The answer is `14`. What interested me was the moment the calculator reaches the `3`. It’s already seen two numbers and a plus sign. **What makes it wait?**
 
-The parser evaluates while it walks the grammar. Every successful method returns an `f64` to the level above, so this version does not build an abstract syntax tree. An AST would add useful structure for variables, functions, or transformations, but it was unnecessary for a calculator whose only output is one number.
+I spent about a month writing the grammar, tokenizer, and parser by hand. The part that decides when to add those numbers is surprisingly short.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## A Small Language Decision
+## Where the order of operations lives
 
-I made `=` a required formula terminator rather than accepting the end of the input implicitly. A complete expression must reach it, and any trailing token is rejected. That gives the top-level grammar rule a clear boundary.
+I started with a [context-free grammar](https://github.com/simonesiega/cfg-parser/blob/master/docs/guides/grammar.md), the CFG in the project’s name. It describes how numbers, operators, and parentheses fit together to form a complete formula ending in `=`.
 
-Implicit multiplication required a different kind of boundary. In an expression such as `2(3 + 4)`, the tokenizer can identify a number followed by a parenthesis, but it should not invent their meaning. The product layer decides whether that adjacency represents multiplication.
+The rule that matters here is that addition and subtraction work on **products**. A product can be a single number, like `2`, or a whole chain of multiplications and divisions.
 
-The grammar documents three intended forms:
+I wrote a recursive-descent parser, so you can follow the grammar almost line by line in [the Rust code](https://github.com/simonesiega/cfg-parser/blob/master/src/main.rs). These are the two functions I use to start reading an expression (`E`) and a product (`P`).
 
-```text
-number (
-) (
-) number
+```rust
+fn evaluate_e(&mut self) -> CalcResult {
+    let result = self.evaluate_p()?;
+    self.evaluate_e_prime(result)
+}
+
+fn evaluate_p(&mut self) -> CalcResult {
+    let result = self.evaluate_u()?;
+    self.evaluate_p_prime(result)
+}
 ```
 
-They cover `2(3 + 4)`, `(1 + 2)(3 + 4)`, and `(1 + 2)3`. Keeping this decision in the parser separates symbol recognition from expression meaning.
+Each function reads the first part of its rule and passes the result to a helper ending in `_prime`. The helper looks at the next token to decide whether to keep going. One level down, `evaluate_u` handles powers and roots.
 
-The current implementation uses a broader adjacency predicate than the documented grammar and can also accept adjacent numbers. I would align the predicate with the grammar before extending the language. Finding that mismatch was a useful reminder that documentation and implementation only stay equivalent when tests enforce the contract between them.
+In `2 + 3 * 4 =`, the first call to `evaluate_p` stops at the plus sign and returns `2`. The addition helper then asks for another product. This time, the parser reaches `3`, sees the `*`, and keeps going until it can return `12`.
 
-</ProjectMdxRevealSection>
-
-<ProjectMdxRevealSection>
-
-## Errors Belong Somewhere
-
-The hardest implementation questions appeared around invalid input. These expressions are all wrong, but not for the same reason:
-
-- `1..2 + 3 =` contains a malformed number and fails during tokenization.
-- `2 + =` contains valid tokens but no right operand.
-- `2 * (3 + 4 =` is missing a closing parenthesis.
-- `8 / 0 =` is syntactically complete but mathematically invalid.
-- an even-index root of a negative number falls outside the real numbers supported by the evaluator.
-
-The project represents malformed input and expression structure with `TokenError`, numerical failures with `MathError`, and exposes both through `CalcError`. Rust's `Result` type carries those possibilities through each parsing method.
-
-This made error handling part of the design rather than a message added after evaluation. The tokenizer knows whether characters form a valid token; the parser understands relationships between tokens; the mathematical operations know whether a valid expression has a result in the supported number system.
+That’s what I like about this approach. The addition code never has to check whether there’s a multiplication coming up. The two numbers it gets are `2` and `12`.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## What the CLI Supports
+## Which power comes first?
 
-The finished command accepts expressions through a CLI argument or the `CFGPARSER_INPUT` environment variable and can run with Cargo or Docker.
+Precedence explains why multiplication comes before addition. What happens when the same operator appears twice?
 
-```text
-1 + 2 * 3 =          -> 7.000
-(1 + 2)(3 + 4) =     -> 21.000
-2^3^2 =              -> 512.000
-27 $ 3 =             -> 3.000 (cube root of 27)
-```
+Take `2 ^ 3 ^ 2 =`. If you square the result of `2 ^ 3`, you get `64`. If you work out `3 ^ 2` first, you get `2 ^ 9`, or **512**. The rule that decides how to group those operations is called **associativity**.
 
-The repository includes the formal grammar, architecture notes, Docker instructions, and examples of valid and invalid expressions. Its parser methods map directly to the grammar: `evaluate`, `evaluate_e`, `evaluate_p`, `evaluate_u`, and `evaluate_b`, together with the recursive continuation methods for each operator level.
+For subtraction and division, the parser keeps a running result as it moves from left to right. In `20 - 5 - 3 =`, it subtracts `5` from `20`, then `3` from `15`, leaving `12`.
 
-</ProjectMdxRevealSection>
+Powers group from the right. When the parser sees `^`, it calls the same rule again to evaluate the entire exponent. That’s how the calculator ends up with `512`. I used the same rule for roots, with `$` as the operator. For example, `27 $ 3 =` gives the cube root of 27.
 
-<ProjectMdxRevealSection>
+The more surprising result came from where I put the minus sign in the grammar. In my calculator, it’s part of the base, so `-2 ^ 2 =` means `(-2) ^ 2` and gives `4`. To get the usual result of `-4`, you’d write `-(2 ^ 2) =`.
 
-## What I Took From It
-
-Rust initially slowed me down. I had to decide whether values should be moved, borrowed, or copied instead of passing data around as casually as I would in Java or Python. In this program, the tokenizer borrows the input, produces owned tokens, and passes them into the parser; failures travel through explicit return values rather than exceptions.
-
-After a while, those decisions became a way to describe the program's data flow rather than requirements I was satisfying only for the compiler.
-
-The parser changed another assumption. I had always known that multiplication comes before addition, but implementing the grammar showed me how precedence can emerge from program structure. Choosing Rust made the work slower, and that was useful: I started the project to encounter decisions I could have avoided in a familiar language.
+That’s one convention I’d want to know about before trusting a new calculator with my homework.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Next Steps
+## What a space can change
 
-The priority is a regression suite for precedence, associativity, parentheses, unary negation, malformed input, numerical failures, and every accepted or rejected form of implicit multiplication. The current test target is too small for the number of language rules the repository documents.
+On paper, I’d usually write `2(3 + 4)` and leave out the multiplication sign. I wanted to do the same in the terminal, so I added **implicit multiplication** to the grammar.
 
-I would then split the single-file implementation into modules for tokens, tokenization, parsing, errors, CLI input, and tests. If the language later gained variables, assignments, or functions, that would be the point to introduce an AST rather than stretching direct evaluation beyond its original purpose.
+The tokenizer sees a number followed by an opening parenthesis. It’s the parser that multiplies the number by the value inside the parentheses. The same rule works for two groups of parentheses, as in `(1 + 2)(3 + 4) =`, but it also accepts something I’d be less likely to write on paper.
+
+- `23 =` gives `23`.
+- `2 3 =` gives `6`.
+
+Without the space, the tokenizer reads both digits as a single number. With the space, the tokenizer produces two separate numbers, which the parser multiplies.
+
+I documented that behavior and added a test, though I’m still tempted to reject the second expression. If I typed `2 3` into a calculator, there’s a good chance I’d just hit the spacebar by mistake.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Links
+## What Rust made me think about
 
-- [GitHub repository](https://github.com/simonesiega/cfg-parser)
-- [Technical documentation](https://github.com/simonesiega/cfg-parser/tree/master/docs)
-- [Project README](https://github.com/simonesiega/cfg-parser/blob/master/README.md)
+For a program that reads one line of input, I spent a surprising amount of time deciding who should own a string.
+
+The tokenizer only needs to read the expression, so it borrows it as a `&str`. As it scans the input, it builds a `Vec<Token>` containing the numbers and symbols it recognizes. The parser takes ownership of that vector and can finish the calculation without ever looking at the original string again.
+
+Once I’d worked out what each part of the program needed, I had a related question. Which part knows enough to explain why a calculation failed?
+
+- In `1..2 =`, the tokenizer spots a second decimal point while reading the number.
+- In `2 + =`, every token is valid, but the parser reaches `=` while looking for another operand.
+- In `1 / 0 =`, the whole expression follows the grammar. The problem only shows up when the calculator attempts the division.
+
+The `CalcResult` you saw earlier is an alias for `Result<f64, CalcError>`. A `CalcError` wraps either a `TokenError` or a `MathError`. The `?` in `self.evaluate_p()?` lets the expression parser return early if reading a product fails, passing the error back up the call stack.
+
+That’s when I started to see the appeal of Rust. Decisions I’d spent time working through to satisfy the compiler were right there in the function signatures the next time I read the code.
+
+</ProjectMdxRevealSection>
+
+<ProjectMdxRevealSection>
+
+## How much of the expression should I keep?
+
+My math teachers always wanted me to show my work. To get my calculator to do the same, I’d start by revisiting what those functions return.
+
+Right now, each parsing function returns a number when it succeeds. Once the parser works out `3 * 4`, the addition can carry on with `12`. That’s all it needs to get the right answer.
+
+But suppose I handed you just the answer, `14`. Did I start with `2 + 3 * 4` or `2(3 + 4)`? In the first calculation, the addition had to wait. In the second, it came first.
+
+One way to keep that distinction would be to have the parser build an **abstract syntax tree**. The first tree would have addition at its root, with multiplication underneath it. In the second tree, those operations would switch places. I could then walk through either tree to show the calculation step by step.
+
+I started this project to see why so many developers liked Rust. I didn’t expect to spend quite so much of that month thinking about what happens between typing a plus sign and pressing equals.
+
+[Source code](https://github.com/simonesiega/cfg-parser) · [Grammar](https://github.com/simonesiega/cfg-parser/blob/master/docs/guides/grammar.md) · [CLI examples](https://github.com/simonesiega/cfg-parser/blob/master/docs/guides/usage.md)
 
 </ProjectMdxRevealSection>

@@ -138,7 +138,6 @@ describe("theme init script", () => {
     const missingBrowser = installThemeInitGlobals();
     runThemeInitScript();
     expect(missingBrowser.attributes.get(themeAttribute)).toBe(themePreference.dark);
-    // Theme initialization must not hide content before the application is ready.
     expect(missingBrowser.classes.has("js")).toBe(false);
     expect(missingBrowser.classes.has("theme-initializing")).toBe(true);
     missingBrowser.advanceFrame();

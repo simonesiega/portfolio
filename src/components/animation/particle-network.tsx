@@ -32,11 +32,6 @@ function getServerSnapshot() {
   return false;
 }
 
-/**
- * Thin presentation wrapper for the particle network engine.
- *
- * All simulation lifecycle and rendering logic live inside `useParticleNetwork`.
- */
 export function ParticleNetwork() {
   const shouldRender = useSyncExternalStore(
     subscribeToVisualPreferenceChanges,
@@ -55,7 +50,6 @@ function ParticleNetworkCanvas() {
   const canvasRef = useParticleNetwork();
 
   return (
-    // Decorative visual layer only; no semantic content for assistive tech.
     <div className={particleNetworkClassName} aria-hidden="true">
       <canvas ref={canvasRef} className="h-full w-full" />
     </div>

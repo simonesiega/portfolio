@@ -1,35 +1,36 @@
 import CaseStudyContent, {galleryCaptions, keyPhrase} from "../content/cfg-parser.mdx";
 import type {ProjectsPageProject} from "../types";
 
+const githubUrl = "https://github.com/simonesiega/cfg-parser";
+
 export const cfgParserProject = {
   slug: "cfg-parser",
   title: "CFG Parser",
   pinned: false,
   showOnLandingPage: false,
-  githubUrl: "https://github.com/simonesiega/cfg-parser",
-  developmentPeriod: "2024",
+  githubUrl,
   keyPhrase,
   caseStudy: {
-    readTimeMinutes: 5,
+    readTimeMinutes: 6,
     quickFacts: [
       {
-        label: "Context",
-        value: "First Rust project",
+        label: "Background",
+        value: "My first Rust project",
       },
       {
-        label: "Type",
-        value: "Arithmetic CLI",
+        label: "Development time",
+        value: "About a month",
       },
       {
         label: "Parser",
-        value: "Hand-written recursive descent",
+        value: "Handwritten recursive descent",
       },
       {
-        label: "Evaluation",
-        value: "Grammar-driven, without an AST",
+        label: "Operations",
+        value: "Arithmetic, powers, and nth roots",
       },
       {
-        label: "Runtime",
+        label: "Run locally",
         value: "Cargo or Docker",
       },
     ],
@@ -38,9 +39,9 @@ export const cfgParserProject = {
         src: "/projects/cfg-parser/diagram.svg",
         width: 1200,
         height: 840,
-        alt: "CFG Parser architecture diagram",
+        alt: "CFG Parser diagram showing tokenization, five levels of grammar rules, and where errors can occur",
         caption: galleryCaptions[0],
-        href: "https://github.com/simonesiega/cfg-parser",
+        href: `${githubUrl}/blob/master/docs/guides/architecture.md`,
         invertInLightTheme: true,
       },
     ],

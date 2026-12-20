@@ -11,14 +11,14 @@ export const arsenaleMotoExperience = {
   company: "Arsenale Moto",
   location: "Venice, Italy (Remote)",
   description:
-    "Built and launched the company’s first production website as the sole developer, covering the frontend, CMS, server-side workflows, and VPS deployment. Reduced motorcycle publishing to approximately one minute across 10 staff roles and built a secure valuation flow supporting 10–20 requests per day.",
+    "I worked directly with the client to plan Arsenale Moto’s first website, then built and deployed it as the sole developer. I configured Strapi so staff could publish a motorcycle listing in about a minute once the photos and details were ready. After launch, the dealership received 10–20 valuation requests a day through the site.",
   tags: [
-    {label: "Contract"},
-    {label: "Remote"},
     {label: "Next.js"},
+    {label: "TypeScript"},
     {label: "Strapi"},
     {label: "Resend"},
-    {label: "Docker/Dokploy"},
+    {label: "Docker"},
+    {label: "Dokploy"},
     {label: "Live site ↗", href: "https://arsenalemoto.it/"},
   ],
 } as const satisfies WorkPageExperience;

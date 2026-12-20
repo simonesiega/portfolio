@@ -2,9 +2,8 @@ import {expect, test} from "@playwright/test";
 import {appConfig} from "../src/lib/config/app-config";
 import {getSitemapUrls} from "./helpers/sitemap";
 
-function normalizeUrl(value: string) {
-  return new URL(value).href;
-}
+const {role, supportingLine} = appConfig.metadata.socialPreview;
+const previewAlt = `${appConfig.owner.name}’s portfolio — ${role} based in ${supportingLine}`;
 
 test("every sitemap route publishes complete canonical and social metadata", async ({
   page,
@@ -12,6 +11,8 @@ test("every sitemap route publishes complete canonical and social metadata", asy
 }) => {
   const sitemapUrls = await getSitemapUrls(request);
   const socialImagePaths = new Set<string>();
+  const descriptions = new Set<string>();
+  const titles = new Set<string>();
 
   for (const sitemapUrl of sitemapUrls) {
     await test.step(sitemapUrl.pathname, async () => {
@@ -35,6 +36,15 @@ test("every sitemap route publishes complete canonical and social metadata", asy
 
       expect(title.trim().length).toBeGreaterThan(0);
       expect(description?.trim().length).toBeGreaterThan(0);
+      expect(titles).not.toContain(title.trim());
+      expect(descriptions).not.toContain(description!.trim());
+      titles.add(title.trim());
+      descriptions.add(description!.trim());
+      if (sitemapUrl.pathname.startsWith("/projects/")) {
+        const heading = page.getByRole("heading", {level: 1});
+        expect(title).toContain((await heading.innerText()).trim());
+        await expect(page.getByRole("main").getByText(description!, {exact: true})).toBeVisible();
+      }
       expect(await page.locator('meta[name="application-name"]').getAttribute("content")).toBe(
         `${appConfig.owner.name} Portfolio`
       );
@@ -78,7 +88,7 @@ test("every sitemap route publishes complete canonical and social metadata", asy
         "@id": `${sitemapUrl.origin}/#website`,
         url: `${sitemapUrl.origin}/`,
         name: appConfig.owner.name,
-        alternateName: `${appConfig.owner.name} Portfolio`,
+        alternateName: `${appConfig.owner.name}’s Portfolio`,
         inLanguage: appConfig.metadata.language,
         publisher: {"@id": `${sitemapUrl.origin}/#person`},
       });
@@ -87,10 +97,10 @@ test("every sitemap route publishes complete canonical and social metadata", asy
         appConfig.metadata.iconPath
       );
       expect(canonical).not.toBeNull();
-      expect(normalizeUrl(canonical!)).toBe(sitemapUrl.href);
+      expect(new URL(canonical!).href).toBe(sitemapUrl.href);
       expect(openGraphTitle).toBe(title);
       expect(openGraphDescription).toBe(description);
-      expect(normalizeUrl(openGraphUrl!)).toBe(sitemapUrl.href);
+      expect(new URL(openGraphUrl!).href).toBe(sitemapUrl.href);
       expect(await page.locator('meta[property="og:type"]').getAttribute("content")).toBe(
         "website"
       );
@@ -101,7 +111,7 @@ test("every sitemap route publishes complete canonical and social metadata", asy
         appConfig.owner.name
       );
       expect(await page.locator('meta[property="og:image:alt"]').getAttribute("content")).toBe(
-        `${appConfig.owner.name} portfolio preview`
+        previewAlt
       );
       expect(await page.locator('meta[property="og:image:type"]').getAttribute("content")).toBe(
         "image/png"
@@ -117,7 +127,7 @@ test("every sitemap route publishes complete canonical and social metadata", asy
         appConfig.social.xHandle
       );
       expect(await page.locator('meta[name="twitter:image:alt"]').getAttribute("content")).toBe(
-        `${appConfig.owner.name} portfolio preview`
+        previewAlt
       );
       expect(openGraphImage).not.toBeNull();
       expect(twitterImage).not.toBeNull();

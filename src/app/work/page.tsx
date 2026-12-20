@@ -2,7 +2,6 @@ import type {Metadata} from "next";
 import {ParticleNetwork} from "@/components/animation/particle-network";
 import {SecondaryPageLayout} from "@/components/secondary-page/secondary-page-layout";
 import {WorkExperienceCard} from "@/components/work/work-experience-card";
-import {animationTimings} from "@/lib/animation/animation-timings";
 import {contentPageSeo} from "@/lib/config/site-routes";
 import {workText} from "@/lib/config/text/work";
 import {pageColumnClassName, secondaryListingHero} from "@/lib/layout-classes";
@@ -10,7 +9,6 @@ import {createContentPageMetadata} from "@/lib/metadata";
 
 export default function WorkPage() {
   const {hero, sections, footer, experiences} = workText;
-  const {secondaryPageItem} = animationTimings;
 
   return (
     <div className="relative overflow-x-clip">
@@ -30,14 +28,7 @@ export default function WorkPage() {
                 <WorkExperienceCard
                   key={experience.id}
                   experience={experience}
-                  revealDelayMs={
-                    secondaryPageItem.delayMs + (index % 2) * secondaryPageItem.stepDelayMs
-                  }
-                  revealInitialViewportDelayMs={
-                    secondaryPageItem.delayMs + index * secondaryPageItem.stepDelayMs
-                  }
-                  revealDurationMs={secondaryPageItem.durationMs}
-                  revealThreshold={secondaryPageItem.threshold}
+                  index={index}
                   tagsAriaLabel={sections.tagsAriaLabel}
                 />
               ))}
@@ -49,10 +40,7 @@ export default function WorkPage() {
   );
 }
 
-const workSeo = contentPageSeo["/work"];
-
 export const metadata: Metadata = createContentPageMetadata({
   route: "/work",
-  title: workSeo.title,
-  description: workSeo.description,
+  ...contentPageSeo["/work"],
 });

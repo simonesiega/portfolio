@@ -13,7 +13,6 @@ test("HTML responses enforce the production security policy", async ({page}) => 
   expect(contentSecurityPolicy).toContain("frame-ancestors 'none'");
   expect(contentSecurityPolicy).toContain("object-src 'none'");
   expect(contentSecurityPolicy).toContain("script-src-attr 'none'");
-  // The HTTP test server must remain usable in Safari; HTTPS is checked separately.
   expect(contentSecurityPolicy).not.toContain("upgrade-insecure-requests");
   expect(contentSecurityPolicy).not.toContain("'unsafe-eval'");
   expect(headers["strict-transport-security"]).toBe("max-age=63072000; includeSubDomains; preload");

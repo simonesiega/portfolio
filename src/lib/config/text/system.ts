@@ -1,41 +1,33 @@
+const links = [
+  {label: "Home", href: "/"},
+  {label: "Projects", href: "/projects"},
+  {label: "Work", href: "/work"},
+] as const;
+
 export const systemText = {
   notFoundPage: {
     hero: {
       sectionId: "not-found-heading",
       eyebrow: "404",
       title: "Page not found",
-      subtitle: "The page you're looking for is not part of the current portfolio.",
+      subtitle: "The page you’re looking for may have moved or no longer exists.",
     },
     body: {
-      navigationAriaLabel: "Not found routes",
-      actions: {
-        backHomeLabel: "Home",
-        backHomeHref: "/",
-        openProjectsLabel: "Projects",
-        openProjectsHref: "/projects",
-        openWorkLabel: "Work",
-        openWorkHref: "/work",
-      },
+      navigationAriaLabel: "Page not found navigation",
+      links,
     },
   },
   errorPage: {
     hero: {
       sectionId: "error-heading",
-      eyebrow: "Runtime Error",
+      eyebrow: "Error",
       title: "Something went wrong",
-      subtitle: "An unexpected issue interrupted this page.",
+      subtitle: "Please try again in a moment.",
     },
     body: {
-      navigationAriaLabel: "Error recovery routes",
-      actions: {
-        retryLabel: "Try again",
-        backHomeLabel: "Home",
-        backHomeHref: "/",
-        openProjectsLabel: "Projects",
-        openProjectsHref: "/projects",
-        openWorkLabel: "Work",
-        openWorkHref: "/work",
-      },
+      navigationAriaLabel: "Error recovery",
+      retryLabel: "Try again",
+      links,
     },
   },
 } as const;

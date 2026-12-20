@@ -1,169 +1,181 @@
 import {ProjectMdxRevealSection} from "@/components/projects/project-mdx-reveal-section";
 
 export const keyPhrase =
-  "An internship search turned into an open-source pipeline and directory for carefully filtered 2027 technology opportunities across Europe.";
+  "My search for a summer internship turned into an open-source directory that automatically finds and filters tech opportunities across Europe. It’s since passed 50,000 page views.";
 
 export const galleryCaptions = [
-  "Configured searches feed a deterministic classifier and transactional SQLite store, which supplies two read-only public views.",
-  "The live directory exposes accepted internships and New Grad roles through search, filters, sorting, pagination, and source links.",
-  "Light and dark themes query the same SQLite state; the website contains no collection or classification path.",
+  "Filter by country, company, or field and bookmark the results for your next visit.",
+  "Save a role, mark where you’ve applied, or hide a listing. Your choices stay in your browser.",
+  "The Python pipeline checks each listing and records it in SQLite. The site, API, and README draw on that history.",
 ];
 
 export const galleryThumbnailDescriptions = [
-  "European Tech Opportunities 2027 architecture diagram.",
-  "European opportunity directory in light mode.",
-  "European opportunity directory in dark mode.",
+  "Directory in light mode",
+  "Directory in dark mode",
+  "From job search to published listing",
 ];
 
 <ProjectMdxRevealSection>
 
-## The Problem I Kept Repeating
+## What did I miss?
 
-**Stack:** Python · TypeScript · Next.js · SQLite · Docker · GitHub Actions
+When I started looking for a summer internship in 2027, I wanted to be among the first to apply. Yet even after hours of searching, I couldn’t shake the feeling that I was missing opportunities. Every now and then, I’d read through an entire job description only to discover that the position was for the wrong summer.
 
-Searching for early-career technology roles across Europe meant checking the same facts over and over. Results mixed internships with senior positions, combined different hiring cycles, included unrelated work, and often pointed outside Europe.
+A few friends were running into the same problem, so I spent the next month building a [searchable directory](https://techopportunities.eu/) to make the process easier for all of us. What started as a personal project gradually became part of our daily routine, and I figured other students might find it just as useful.
 
-I wanted a directory focused on **2027 internships and New Grad roles**, but I did not want to maintain another list by hand. [European Tech Opportunities 2027](https://opportunities2027.simonesiega.com/) became both a public website and the data pipeline behind it.
-
-The collection itself was only the starting point. A useful directory also needs to answer harder questions: Is there enough evidence to publish this listing? Is it the same role found through another search? Does disappearance mean closure? Can the database be recovered after a bad update?
-
-The project favors precision over maximum coverage. When the available evidence is ambiguous, the listing stays out rather than being guessed into the dataset.
+When I first shared it publicly, I thought a thousand page views would be a pretty good result.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## What Qualifies for Publication
+## A search worth bookmarking
 
-Every new candidate passes six checks:
+Suppose you’re looking for software engineering internships in Germany and come across a few positions that might interest a friend. Sharing the search should be as simple as copying the URL, without having to explain which filters you applied or revealing where you’ve already sent an application.
 
-1. **Employment type:** the title explicitly identifies an internship or New Grad role.
-2. **Posting date:** the resolved date is May 1, 2026 or later.
-3. **Seniority:** senior, lead, principal, management, and similar configured terms cause rejection.
-4. **Hiring cycle:** explicit 2027 evidence is accepted and a conflicting year is rejected.
-5. **Technology category:** the title, or a narrow description fallback, matches a configured category.
-6. **European location:** the normalized location resolves explicitly to Europe or a supported European country.
+The URL holds the filters and sort order. Your browser keeps the IDs of roles you’ve saved, hidden, or applied for in `localStorage`, along with the time of your last visit. You can bookmark the search and come back days later to see what’s new without creating an account. Your shortlist stays in that browser.
 
-Yearless listings need a clear policy. They may qualify when posted on or after May 1, 2026 and all other checks pass. That cutoff marks the project's current hiring window; it does **not** claim that a yearless role is labeled 2027. Graduation-year language alone is not accepted as internship-cycle evidence, and an explicit conflicting year always wins over recency.
+On the server, a single SQLite transaction retrieves all open positions alongside the timestamp of the latest update. With a few hundred listings, the browser can filter and sort the results without another trip to the database.
 
-The classifier returns reproducible decisions, not confidence scores. That reduces coverage, but it lets me explain why a role appears and test rule changes against known behavior.
+I built the directory in Next.js, which let me keep the server queries and the interactive search in one TypeScript codebase. I’d used it on client projects, so I could spend more of that first month getting the filtering rules right.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## From Search Configuration to Public Data
+## Two ways to read “2027”
 
-```text
-validated YAML searches
-        -> bounded guest-page collection
-        -> title and company prefilters
-        -> selected detail pages
-        -> normalization and classification
-        -> transactional SQLite state
-        -> website + README preview
+The question I most wanted the directory to answer was also one of the hardest to turn into a rule. Was the internship actually for the summer of 2027?
+
+_Software Engineering Intern, Summer 2026. Open to students graduating in 2027._
+
+A simple keyword search would happily return this result, even though 2027 refers to the applicant’s graduation year. I’d spent enough time reading those listings myself to know how frustrating that was.
+
+I considered using a language model to interpret job descriptions. Paying for API calls or hosting a model myself seemed hard to justify for decisions I could express as rules and test against real listings.
+
+Python was a natural choice for the collector, particularly for normalizing dates, job titles, and locations. Once normalized, each listing goes through a set of classification rules that account for employment type, seniority, technical field, location, and hiring cycle.
+
+In the example above, the year in the title takes precedence, immediately ruling out the position. When the title provides no indication of the hiring cycle, the classifier looks for dates associated with the internship itself, distinguishing them from graduation and eligibility requirements.
+
+Things get a little more complicated when an employer leaves the year out entirely. Excluding every such listing would mean missing potentially relevant opportunities, so I settled on May 1, 2026, as the earliest acceptable posting date for the 2027 cycle, provided all other criteria are met.
+
+It’s an imperfect compromise, but one that preserves useful listings while leaving the start date unspecified unless the employer explicitly provides one.
+
+</ProjectMdxRevealSection>
+
+<ProjectMdxRevealSection>
+
+## Why SQLite fit the workload
+
+For a directory of this size, most of the database activity comes from people browsing opportunities, while writes happen in batches during scheduled updates. Given that access pattern, SQLite offered everything I needed without the operational overhead of maintaining a separate database server.
+
+An internship in Berlin might turn up in searches for both Germany and Europe. I wanted it to appear once in the directory, but I also needed to know that I’d found it twice.
+
+I use the LinkedIn job ID as the primary key and maintain a separate table recording which searches discovered each listing. This allows a position to remain open even if it disappears from one set of results, as long as another search still supports it.
+
+The collector runs multiple searches concurrently, then saves the results one search at a time, using a separate SQLAlchemy transaction for each successful search. This keeps failures isolated and works well with SQLite’s single-writer model.
+
+The schema changed more often than the architecture. When I started checking availability in batches, I used [an Alembic migration](https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/migrations/versions/b6e8d2f4a901_add_availability_schedule.py) to add a timestamp for the last check and an index to help select the next batch.
+
+Existing records initially had no timestamp, which made it straightforward to prioritize unchecked positions before working through the remaining ones in order of their last verification.
+
+</ProjectMdxRevealSection>
+
+<ProjectMdxRevealSection>
+
+## When the last response is already out of date
+
+A listing can disappear from search results for several reasons, even something as simple as a change in ranking pushing it beyond the last page the collector visits. To determine whether a position is still open, a separate availability check periodically visits the listing directly.
+
+The scheduled workflow runs the audit before collection, but I also wanted the database to handle a delayed response safely. Imagine these operations overlap.
+
+- **9:00** — The availability check starts verifying a listing.
+- **9:01** — A new search finds the position still open and updates the database.
+- **9:02** — The earlier request finally returns a `404`.
+
+Even a single writer could delete a valid listing if it applied those results in the order they arrived. Before removing the job, the audit compares its start time with the latest observation in the database. The 9:01 update takes precedence, so the listing stays open.
+
+My favorite part of the [integration test](https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/tests/integration/test_availability.py) is that it doesn’t need a timer. A fake HTTP client saves the newer result just before returning the older `404`. That gives me the same sequence of events on every run.
+
+</ProjectMdxRevealSection>
+
+<ProjectMdxRevealSection>
+
+## The same search, through the API
+
+Once I had a search worth bookmarking, I wanted to make it just as easy to run from a script.
+
+The [public API](https://techopportunities.eu/api/v1/opportunities?country=Germany&type=internship) exposes the same filtering logic used by the website and requires no authentication. Here’s how to fetch the first page of internships in Germany.
+
+```bash
+curl -G https://techopportunities.eu/api/v1/opportunities \
+  -d 'country=Germany' -d 'type=internship'
 ```
 
-The Python runner fetches searches asynchronously with limits on pacing, concurrency, retries, pages, response sizes, and result counts. Results begin as untrusted candidates; only normalized records that pass every publication rule can reach the database.
+If your script checks regularly, it can send the previous response’s `ETag` back in the `If-None-Match` header. The server compares it with a SHA-256 hash of the current response. If the page hasn’t changed, you get `304 Not Modified` and skip the download.
 
-Collection is disabled by default behind an operator authorization interlock. That interlock records a decision; it does not grant permission to access the source. The project uses no credentials, sessions, browser automation, private endpoints, proxies, CAPTCHA bypasses, or anti-bot evasion, and an upstream challenge is a stop condition.
+Pagination introduces a slightly different problem. If a new release goes live while a client is fetching multiple pages, the resulting dataset could contain duplicate entries or miss some opportunities entirely.
 
-SQLite stores the accepted lifecycle state. The website and generated README only read from it: neither can discover, classify, close, reopen, or otherwise modify a listing. Search configuration determines where the pipeline looks; it does not weaken the evidence required for publication.
-
-</ProjectMdxRevealSection>
-
-<ProjectMdxRevealSection>
-
-## Identity, Provenance, and One Writer
-
-A numeric LinkedIn job ID identifies each listing. Separate provenance rows record every configured search that discovered it, allowing overlapping searches to support one public job without creating duplicates.
-
-Searches fetch concurrently, but the repository serializes persistence. Each search produces an isolated outcome, so one failure can record diagnostics without changing another search's accepted jobs or absence evidence.
-
-A successful transaction records the run, upserts accepted listings, refreshes provenance, advances observation timestamps, and applies explicit unavailability evidence. Jobs remain open while at least one active search association supports them.
-
-The Next.js application opens short-lived read-only SQLite connections. The README is intentionally incomplete—it contains only a small, bounded sample of the latest roles—so it cannot be mistaken for a backup or reconstructed into the full database.
+For a consistent view of the entire directory, I publish [CSV](https://techopportunities.eu/open-opportunities.csv) and [JSON](https://techopportunities.eu/open-opportunities.json) exports of all open roles with each release.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Disappearance Is Not Closure
+## One directory, three different totals
 
-Removing expired jobs looked simple until I considered what a missing search result actually proves. Ranking changes, pagination, query edits, and temporary source failures can all hide a listing that remains open.
+At one point during development, I checked the number of open positions in the database, on the website, and in the GitHub README. I got three different answers.
 
-Normal collection therefore rechecks missing known jobs directly. Only repeated `404` or `410` responses deactivate a search association, and the job closes only after every supporting association becomes inactive.
+Running the searches again might have given me a fourth.
 
-A daily auditor examines every stored job independently of its discovery searches. It checks the canonical public listing and, when needed, the guest detail endpoint:
+By then, the database contained more than a collection of job listings. It held the history of when each opportunity first appeared, which searches had discovered it, and how its availability had changed over time. Simply rebuilding everything from scratch would have meant losing information I couldn’t reliably recover.
 
-```text
-valid listing                    -> keep or reopen
-explicit 404 / 410               -> delete listing and provenance
-"No longer accepting" notice     -> delete listing and provenance
-ambiguous response or failure    -> preserve current state
-```
+I needed a way to publish the website, exports, and README from the same SQLite snapshot and recover if any step failed.
 
-These paths use different evidence. Per-search confirmation protects one provenance relationship against a transient detail failure; the auditor changes the job itself only after a direct listing-level closure signal. Authentication, rate-limit, server, parser, and transport failures are inconclusive and leave the known state untouched.
+Every three days, a GitHub Actions workflow restores the latest verified database snapshot, checks the availability of a batch of existing positions, and collects new opportunities. Once the updated database passes validation, the workflow creates a versioned snapshot, verifies that it can be restored, and opens a pull request with the corresponding README changes.
 
-This conservative behavior is intentional. An uncertain external response should create a diagnostic, not a destructive transition disguised as certainty.
+What happens if the workflow saves the snapshot but fails to open the pull request? The database is now ahead of the version reviewed on GitHub, and subsequent updates are blocked to prevent the two from drifting further apart.
 
-</ProjectMdxRevealSection>
+I built a [recovery workflow](https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/.github/workflows/canonical-state-drill.yml) that can recreate the missing pull request from the verified snapshot without rerunning the searches or changing any listings.
 
-<ProjectMdxRevealSection>
+In CI, I use saved examples to test the Python collector and a dedicated test database for Playwright, so an employer closing a position overnight won’t break a browser test the following morning.
 
-## Operating the Pipeline
-
-Normal CI is offline with respect to the external source. Independent workflows validate the Python application, Next.js site, and Docker images using fixtures and synthetic SQLite state.
-
-The authorized schedule audits existing jobs before collecting candidates. Each accepted update produces a versioned SQLite snapshot with a SHA-256 checksum and schema metadata. The workflow downloads that exact artifact into a clean directory and proves it can be restored before advancing the latest-state pointer.
-
-Generated README changes arrive as a review pull request rather than deploying immediately. After review, a manual workflow restores the approved snapshot, verifies its checksum on the VPS, acquires a deployment lock, keeps the previous database, and atomically replaces the canonical file. Short-lived website connections pick up the new state without an application rebuild.
-
-This process is intentionally cautious because the database contains history that cannot be recreated from the public README.
+Once the changes are reviewed and merged, the database and its corresponding exports are deployed together. The server verifies their SHA-256 checksums under a deployment lock before atomically switching the `data/current` symlink to the new release. Requests already in progress can finish against the previous version, which remains available for rollback.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Demonstrated Scale
+## What I’d put on a second server
 
-By **August 11, 2026**, the directory had reached **731 concurrently open opportunities**:
+I host the directory on the VPS I use for my other projects. I’ve had to use the recovery process myself, and having verified snapshots close at hand helped. The risk is that losing the server’s storage could also mean losing every backup.
 
-- 340 internships;
-- 391 New Grad positions.
+I’d keep recent releases on the production server for quick rollbacks and store a second copy of each verified snapshot with another provider. I’d give the production server permission to create new backups, but never to modify or delete existing ones. That way, even if the server were compromised, earlier snapshots would remain intact.
 
-The live directory remains the source for current availability because listings continue to open and close.
+I’d periodically restore a backup in isolation and give the site a known last-visit date. Which roles would it mark as **new**?
 
-The offline critical-path suite reports **89.9% combined statement and branch coverage**, including 81.8% branch coverage and **95.0% classifier branch coverage**.
-
-Beyond the counts, the project ships cross-search deduplication, provenance, first- and last-seen history, conservative closure handling, a searchable and filterable Next.js directory, a bounded README preview, restore-tested snapshots, and locked atomic deployment.
-
-The listing count shows that this is no longer a dataset I can inspect manually after every run. The coverage numbers matter for a different reason: classification and lifecycle changes can be checked against established behavior before they alter public state.
+That would tell me whether the first-seen dates survived the restore, including the ones I couldn’t reconstruct by running the searches again.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Lessons and Next Work
+## I was hoping for 1,000 views
 
-I began by thinking about search and filtering. Running the directory over time shifted my attention to identity, evidence, transitions, and recovery. Returning records is easy compared with deciding what they mean on the next run.
+Most of the early traffic came from GitHub. Over time, the directory started appearing among the first results for searches related to tech opportunities in Europe, and sharing it on Reddit helped it reach an even wider audience.
 
-Deterministic rules suit this project because each accepted role can be traced back to the evidence and state changes that put it online. They are less flexible than probabilistic classification, but easier to test, review, and correct without losing that explanation.
+I remember checking the analytics dashboard almost every day, watching each new bar grow a little taller than the last. Eventually, the thousand page views I’d originally hoped for became a few days’ worth of traffic.
 
-The largest remaining infrastructure gap is off-provider recovery. Restricted VPS snapshots, GitHub artifacts, cache, and the previous deployment copy cover several mistakes, but the durable snapshots still share a provider with production. Replicating them to independent storage would protect against complete VPS, disk, or provider loss.
+The directory has since surpassed **50,000 page views** and reached **10,000 users across more than 70 countries**.
 
-Additional job sources should arrive through explicit adapters while preserving the existing classification and lifecycle contracts. A new provider should expand discovery, not introduce a second definition of an acceptable role or another uncontrolled writer.
+I’d never built anything with that kind of reach. What I remember most, though, are the messages from people who found the directory on their own and took the time to tell me it helped.
 
-</ProjectMdxRevealSection>
+Getting the first version online took a month. Making it reliable enough to leave alone between updates took several more. Most of that time went into classification edge cases, database migrations, and the GitHub Actions workflows that now handle the updates.
 
-<ProjectMdxRevealSection>
+I certainly didn’t expect to learn this much about database management and deployment pipelines while looking for an internship.
 
-## Links
+Once 2027 gets underway, I plan to adapt the directory for the 2028 hiring cycle. After all, I’ll have another summer to plan for.
 
-- [Live opportunity directory](https://opportunities2027.simonesiega.com/)
-- [GitHub repository](https://github.com/simonesiega/european-tech-opportunities-2027)
-- [Architecture guide](https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/docs/guides/development/architecture.md)
-- [Automation guide](https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/docs/guides/operations/automation.md)
-- [Website guide](https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/docs/guides/user-guide/website.md)
+[Browse open roles](https://techopportunities.eu/) · [Architecture](https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/docs/maintainers/engineering/architecture.md) · [API reference](https://github.com/simonesiega/european-tech-opportunities-2027/blob/main/docs/users/data/api.md)
 
 </ProjectMdxRevealSection>

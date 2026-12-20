@@ -9,18 +9,14 @@ import {animationTimings} from "@/lib/animation/animation-timings";
 import {pageContentClassName, pageFrameClassName} from "@/lib/layout-classes";
 
 type SecondaryPageLayoutProps = {
-  hero: Omit<SecondaryPageHeroProps, "animate" | "animateMetaLabel">;
+  hero: SecondaryPageHeroProps;
   footerLegalDisclaimerLine?: string;
-  animateHero?: boolean;
-  animateHeroMetaLabel?: boolean;
-  children?: ReactNode;
+  children: ReactNode;
 };
 
 export function SecondaryPageLayout({
   hero,
   footerLegalDisclaimerLine,
-  animateHero = true,
-  animateHeroMetaLabel = animateHero,
   children,
 }: SecondaryPageLayoutProps) {
   const {routeReveal} = animationTimings;
@@ -29,20 +25,11 @@ export function SecondaryPageLayout({
     <div className="overflow-x-clip">
       <div className={pageFrameClassName}>
         <div className={pageContentClassName}>
-          <SecondaryPageHero
-            {...hero}
-            animate={animateHero}
-            animateMetaLabel={animateHeroMetaLabel}
-          />
+          <SecondaryPageHero {...hero} />
           {children}
         </div>
 
-        <RouteReveal
-          variant="fade-in"
-          duration={routeReveal.durationMs}
-          threshold={routeReveal.threshold}
-          className="mt-auto"
-        >
+        <RouteReveal variant="fade-in" {...routeReveal} className="mt-auto">
           <SecondaryFooter legalDisclaimerLine={footerLegalDisclaimerLine} />
         </RouteReveal>
       </div>

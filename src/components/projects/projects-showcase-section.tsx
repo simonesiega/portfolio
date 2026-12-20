@@ -1,7 +1,7 @@
 import {ViewTransition} from "react";
 import {InstantRouteLink} from "@/components/behavior/scroll/instant-route-link";
 import {ScrollReveal} from "@/components/animation/scroll-reveal";
-import {animationTimings} from "@/lib/animation/animation-timings";
+import {listingReveal} from "@/lib/animation/animation-timings";
 import {appConfig} from "@/lib/config/app-config";
 import {montserrat} from "@/lib/fonts";
 import {
@@ -12,52 +12,32 @@ import {
 import {pageColumnClassName} from "@/lib/layout-classes";
 import {PROJECT_DETAIL_SHARE, PROJECT_DETAIL_TRANSITION_TYPE} from "@/lib/view-transition";
 
-type ProjectsShowcaseSectionProps = {
-  projects: readonly ProjectsPageProject[];
-  labels: typeof projectsText.sections;
-};
-
-function getProjectInfoMailHref(
-  projectTitle: string,
-  mailSubjectPrefix: string,
-  contactEmail: string
-) {
-  const subject = encodeURIComponent(`${mailSubjectPrefix} - ${projectTitle}`);
-  return `mailto:${contactEmail}?subject=${subject}`;
+function getProjectInfoMailHref(projectTitle: string) {
+  const subject = encodeURIComponent(
+    `${projectsText.sections.mailSubjectPrefix} - ${projectTitle}`
+  );
+  return `mailto:${appConfig.contact.email}?subject=${subject}`;
 }
 
-export function ProjectsShowcaseSection({projects, labels}: ProjectsShowcaseSectionProps) {
+export function ProjectsShowcaseSection() {
+  const projects: readonly ProjectsPageProject[] = projectsText.projects;
   const {
     projectsAriaLabel,
     openCaseStudyLabel,
-    mailSubjectPrefix,
     mailAriaLabelPrefix,
     githubAriaLabelPrefix,
     githubAriaLabelSuffix,
     githubLinkLabel,
     pinnedLabel,
-  } = labels;
-  const {secondaryPageItem} = animationTimings;
-  const contactEmail = appConfig.contact.email;
+  } = projectsText.sections;
 
   return (
     <section aria-label={projectsAriaLabel} className={`${pageColumnClassName} pt-5 pb-20 sm:pt-7`}>
       <ul className="space-y-7 sm:space-y-8">
         {projects.map((project, index) => {
-          const revealDelay =
-            secondaryPageItem.delayMs + (index % 2) * secondaryPageItem.stepDelayMs;
-          const initialViewportDelay =
-            secondaryPageItem.delayMs + index * secondaryPageItem.stepDelayMs;
-
           return (
             <li key={project.slug}>
-              <ScrollReveal
-                variant="fade-up"
-                delay={revealDelay}
-                initialViewportDelay={initialViewportDelay}
-                duration={secondaryPageItem.durationMs}
-                threshold={secondaryPageItem.threshold}
-              >
+              <ScrollReveal {...listingReveal(index)}>
                 <article className="project-showcase-item group relative pl-5 sm:pl-6">
                   <span
                     aria-hidden={true}
@@ -94,9 +74,11 @@ export function ProjectsShowcaseSection({projects, labels}: ProjectsShowcaseSect
                             {pinnedLabel}
                           </span>
 
-                          <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
-                            ·
-                          </span>
+                          {project.githubUrl || project.showcaseAction ? (
+                            <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
+                              ·
+                            </span>
+                          ) : null}
                         </>
                       ) : null}
 
@@ -112,49 +94,37 @@ export function ProjectsShowcaseSection({projects, labels}: ProjectsShowcaseSect
                             {githubLinkLabel}
                           </a>
 
-                          <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
-                            ·
-                          </span>
+                          {project.showcaseAction ? (
+                            <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
+                              ·
+                            </span>
+                          ) : null}
                         </>
                       ) : null}
 
                       {project.showcaseAction ? (
-                        <>
-                          <a
-                            href={
-                              project.showcaseAction.kind === "contact"
-                                ? getProjectInfoMailHref(
-                                    project.title,
-                                    mailSubjectPrefix,
-                                    contactEmail
-                                  )
-                                : project.showcaseAction.href
-                            }
-                            target={
-                              project.showcaseAction.kind === "external" ? "_blank" : undefined
-                            }
-                            rel={
-                              project.showcaseAction.kind === "external"
-                                ? "noopener noreferrer"
-                                : undefined
-                            }
-                            aria-label={
-                              project.showcaseAction.kind === "contact"
-                                ? `${project.showcaseAction.label}: ${mailAriaLabelPrefix} ${project.title}`
-                                : `${project.showcaseAction.label}: ${project.title}`
-                            }
-                            className="underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
-                          >
-                            {project.showcaseAction.label}
-                          </a>
-
-                          <span aria-hidden={true} className="text-[var(--header-item-color)]/55">
-                            ·
-                          </span>
-                        </>
+                        <a
+                          href={
+                            project.showcaseAction.kind === "contact"
+                              ? getProjectInfoMailHref(project.title)
+                              : project.showcaseAction.href
+                          }
+                          target={project.showcaseAction.kind === "external" ? "_blank" : undefined}
+                          rel={
+                            project.showcaseAction.kind === "external"
+                              ? "noopener noreferrer"
+                              : undefined
+                          }
+                          aria-label={
+                            project.showcaseAction.kind === "contact"
+                              ? `${project.showcaseAction.label}: ${mailAriaLabelPrefix} ${project.title}`
+                              : `${project.showcaseAction.label}: ${project.title}`
+                          }
+                          className="underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+                        >
+                          {project.showcaseAction.label}
+                        </a>
                       ) : null}
-
-                      <p>{project.developmentPeriod}</p>
                     </div>
                   </header>
 

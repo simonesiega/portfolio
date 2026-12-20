@@ -5,64 +5,67 @@ import CaseStudyContent, {
 } from "../content/first-client-projects.mdx";
 import type {ProjectsPageProject} from "../types";
 
+const newArtVanguard = "https://www.newartvanguard.com/";
+const arsenaleMoto = "https://arsenalemoto.it/";
+
 export const firstClientProjects = {
   slug: "first-client-projects",
   title: "Client Web Delivery",
-  pinned: true,
+  pinned: false,
   showOnLandingPage: true,
-  landingPageDescription: "Two production websites delivered during high school",
+  landingPageDescription:
+    "My first two paid client projects, completed during my final year of high school",
   demoUrls: [
-    {label: "New Art Vanguard", href: "https://www.newartvanguard.com/"},
-    {label: "Arsenale Moto", href: "https://arsenalemoto.it/"},
+    {label: "New Art Vanguard", href: newArtVanguard},
+    {label: "Arsenale Moto", href: arsenaleMoto},
   ],
   showcaseAction: {
     kind: "contact",
     label: "Contact",
   },
-  developmentPeriod: "2026",
   keyPhrase,
   caseStudy: {
-    readTimeMinutes: 7,
+    readTimeMinutes: 3,
     quickFacts: [
       {
-        label: "Context",
-        value: "First paid contracts during high school",
+        label: "Role",
+        value: "Full-stack developer",
       },
       {
-        label: "Delivery",
-        value: "Existing codebase + sole-developer build",
+        label: "Period",
+        value: "February–July 2026",
       },
       {
-        label: "Production use",
-        value: "30+ listings and 10–20 daily requests",
+        label: "New Art Vanguard",
+        value: "3 new pages and 5+ existing pages updated",
       },
       {
-        label: "Ownership",
-        value: "Requirements, CMS, backend, VPS, handoff",
+        label: "Arsenale Moto",
+        value: "Sole developer for the dealership’s first website",
       },
       {
-        label: "Code",
-        value: "Private client repositories",
+        label: "Valuation requests",
+        value: "10–20 per day at Arsenale Moto after launch",
       },
     ],
     gallery: [
       {
         src: "/projects/first-client-projects/new-art-vanguard.webp",
-        width: 1600,
-        height: 900,
-        alt: "New Art Vanguard coming soon page",
+        width: 1920,
+        height: 959,
+        alt: "New Art Vanguard’s portfolio with the navigation menu open above the Diesel campaign images",
         caption: galleryCaptions[0],
         thumbnailDescription: galleryThumbnailDescriptions?.[0],
-        href: "https://www.newartvanguard.com/",
+        href: newArtVanguard,
       },
       {
         src: "/projects/first-client-projects/arsenale-moto.webp",
         width: 1920,
         height: 1080,
-        alt: "Arsenale Moto landing page",
+        alt: "Homepage of the Arsenale Moto motorcycle dealership",
         caption: galleryCaptions[1],
         thumbnailDescription: galleryThumbnailDescriptions?.[1],
-        href: "https://arsenalemoto.it/",
+        href: arsenaleMoto,
       },
     ],
     Content: CaseStudyContent,

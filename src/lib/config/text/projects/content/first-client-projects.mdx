@@ -1,159 +1,70 @@
 import {ProjectMdxRevealSection} from "@/components/projects/project-mdx-reveal-section";
 
 export const keyPhrase =
-  "My first paid client work: contributing safely to an existing website, then owning a CMS-driven platform from requirements through production handoff.";
+  "My first two paid web projects taught me to ask clients how they work before deciding what to build. At Arsenale Moto, that led to a catalog the team could manage on its own.";
 
 export const galleryCaptions = [
-  "New Art Vanguard's animated coming-soon page, delivered inside an existing PHP codebase with a three-developer team.",
-  "Arsenale Moto's website pairs a staff-managed motorcycle catalogue with customer valuation requests and repeatable VPS deployment.",
+  "New Art Vanguard’s portfolio, showing the agency’s work for Diesel.",
+  "Arsenale Moto’s first website, where customers can browse motorcycles and request a valuation for their own.",
 ];
 
 export const galleryThumbnailDescriptions = [
-  "Animated New Art Vanguard coming-soon page.",
-  "Arsenale Moto production website.",
+  "New Art Vanguard’s portfolio",
+  "Arsenale Moto’s homepage",
 ];
 
 <ProjectMdxRevealSection>
 
-## Two Very Different First Contracts
+## Who makes the next change?
 
-**Stack:** HTML · CSS · JavaScript · PHP · Next.js · TypeScript · Strapi · Resend · Docker · Dokploy
+At school, most projects started with a fairly detailed specification. When I began working with clients in my final year of high school, figuring out what to build together became as much a part of my job as writing the code.
 
-[New Art Vanguard](https://www.newartvanguard.com/) and [Arsenale Moto](https://arsenalemoto.it/) were my first paid client projects, completed during my final year of high school.
-
-At New Art Vanguard, I joined two other developers on an established HTML, CSS, JavaScript, and PHP website. My work had to fit the existing design and codebase without disrupting production.
-
-Arsenale Moto placed me in the opposite position. As the sole developer, I had to clarify the requirements, choose the architecture, build the public site and CMS, connect the customer workflow, configure deployment, and prepare the client to operate it.
-
-Together, the contracts taught me that delivery is broader than implementation. The code must fit the team that maintains it and the people who use it after launch.
+On both projects, I started by picturing the person who’d be making the next change. At [New Art Vanguard](https://www.newartvanguard.com/), it would most likely be another developer on the team. At [Arsenale Moto](https://arsenalemoto.it/), it could be someone at the dealership with a few photos, a price, and a motorcycle to sell.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Working Inside an Existing Site
+## Working with an established design
 
-My New Art Vanguard assignment covered content corrections, responsive improvements, and new pages that had to preserve an established visual identity. Within the three-person team, I updated more than five existing pages and delivered three new ones, including the animated coming-soon experience shown in the gallery.
+New Art Vanguard already had a distinctive visual identity. I joined two other developers on the project, and we wanted the new pages to feel at home alongside the originals.
 
-The quickest technical solution was not always the right client solution. Some older sections were difficult to adapt, but a broad rewrite would have expanded the scope and introduced unnecessary risk. I reused stable patterns, isolated my changes, and rebuilt individual responsive sections only where the existing implementation prevented the requested result.
+Some of the older layouts were difficult to adapt to smaller screens. Rebuilding entire pages would have meant spending part of the client’s budget replacing sections that already worked.
 
-I also helped containerize local development and release preparation with Docker. The measured workflow dropped from roughly 20 minutes to 15, but reproducibility was the more useful outcome: setup relied less on one developer's machine, and the team had a shared path for running and preparing the application.
-
-This project gave me an early lesson in restraint. Finding code I would write differently today is not, by itself, a business reason to replace it.
+I rebuilt only the affected sections, giving the team responsive layouts they could reuse on future pages. In all, I updated more than five pages and built three new ones, including the animated coming-soon page.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Turning Listings Into Content
+## Running the catalog in-house
 
-Arsenale Moto primarily promoted motorcycles through social media. Building equivalent website pages by hand would have made every new listing a development request, so I shaped the project around one requirement: staff should be able to manage routine content without editing code.
+Arsenale Moto had been promoting its motorcycles mainly through social media. I was the sole developer on the dealership’s first website, and one of my earliest conversations with the team was about how they’d keep the catalog up to date.
 
-I built six public pages with Next.js and TypeScript and used Strapi for the content layer. A shared motorcycle model supplies pricing, specifications, images, and listing copy through more than ten editable fields. The frontend renders every motorcycle from that model rather than maintaining a separate implementation for each vehicle.
+The staff needed to add motorcycles, change prices, and remove bikes as soon as they sold. I asked who was responsible for each task and which changes needed to be restricted. Those answers guided how I set up the catalog in Strapi, the content management system behind the site. I built a form for photos, specifications, and pricing, then set permissions for ten staff roles.
 
-The production catalogue grew beyond 30 listings. An authorized employee can complete the fields and publish a consistent page in roughly one minute. This turned motorcycle publishing into an everyday content task instead of an ongoing dependency on me.
+With the photos and specifications ready, a staff member can publish a listing in **about a minute**. Using a shared layout kept the catalog consistent as it grew to **more than 30 listings**.
 
-</ProjectMdxRevealSection>
-
-<ProjectMdxRevealSection>
-
-## Permissions From Conversations
-
-The client did not begin with a formal content model or permission matrix. I had to learn which employees handled each type of information, which updates were routine, and which actions should remain restricted.
-
-I worked from the activity outward:
-
-```text
-staff task
-    -> required content
-    -> allowed actions
-    -> CMS role and permissions
-```
-
-Those conversations produced ten staff roles with different levels of CMS access. The number reflects the client's operating responsibilities rather than ten versions of the same user. Each role exposes only the content and actions needed for its work.
-
-Starting with people rather than fields made the structure easier to explain during handoff. Employees saw permissions in terms of tasks they already understood, while the CMS enforced the corresponding technical boundaries.
-
-This was the first time I watched a data and access model emerge directly from requirements discovery rather than from a predefined school assignment.
+Customers looking to sell their own motorcycle can request a valuation through the site. I built the valuation form and the server-side checks that validate each request and help filter out spam before it reaches the dealership’s inbox. After launch, the team received **10–20 valuation requests a day** through the form.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## A Form With Business Consequences
+## Handing the site over
 
-The website also needed to collect motorcycle valuation requests. I implemented the public form and a server-side delivery flow through Resend. Submissions are validated before delivery, with anti-spam controls, authenticated sending domains, and branded email templates.
+Before launch, I walked the Arsenale Moto team through creating, editing, and publishing listings. I also wrote a guide they could refer to afterward and stayed available for questions as they began using the site.
 
-The workflow now handles approximately **10–20 valuation requests per day**. Delivery logic and credentials remain on the server; the browser only submits the customer's input.
-
-That volume changed how I viewed a familiar feature. A broken classroom contact form is inconvenient. In production, a failed valuation request can mean a customer lead never reaches the business. Validation, email authentication, failure behavior, and testing were therefore part of the feature—not finishing touches.
+Of everything I built for the dealership, the catalog is what I’m proudest of. When the next motorcycle arrived, nobody had to wait for me to put it online.
 
 </ProjectMdxRevealSection>
 
 <ProjectMdxRevealSection>
 
-## Deployment Had to Be Operable
+## What I took from both projects
 
-For Arsenale Moto, I configured the VPS, Docker services, domains, HTTPS, environment variables, backups, and health checks. GitHub changes move through a repeatable Dokploy deployment path rather than an undocumented sequence of server commands.
+I went into these projects thinking of the handoff as something that happened at the end. Looking back, it started much earlier, when I was deciding which layouts another developer could reuse and which changes the dealership could make on its own.
 
-Launch was not complete when the site first returned a successful response. Staff still needed to know how to publish motorcycles, incoming valuation requests had to reach the right place, and another deployment needed a documented route.
-
-The handoff therefore included CMS training, deployment instructions, credential guidance, and documentation for the client's regular workflows. I also provided post-launch support while those workflows moved from explanation to daily use.
-
-Owning the complete project made the gaps visible: if permissions, recovery, or operator guidance were missing, there was no separate team waiting to supply them.
-
-</ProjectMdxRevealSection>
-
-<ProjectMdxRevealSection>
-
-## Delivered Results
-
-Across the two contracts, I delivered:
-
-- more than five updated pages and three new responsive pages for New Art Vanguard;
-- an animated page integrated into the client's existing visual system;
-- a repeatable Docker workflow for team development and release preparation;
-- six public Arsenale Moto pages and more than 30 CMS-managed listings;
-- a shared motorcycle model with over ten editable fields;
-- task-based permissions across ten staff roles;
-- an approximately one-minute publishing workflow;
-- a server-side valuation flow handling around 10–20 daily requests;
-- GitHub-to-Dokploy deployment on a configured VPS;
-- training, operational documentation, credential guidance, and post-launch support.
-
-The repositories are private client property, so the live products and the outcomes above are the public evidence for this work.
-
-</ProjectMdxRevealSection>
-
-<ProjectMdxRevealSection>
-
-## What Client Work Changed
-
-School projects usually begin with a specification. Client requests arrive in the language of the business: what takes too long, what customers should see, who needs access, and what must happen after a form is submitted.
-
-I learned that requirements are part of the work, not a document I can always expect to receive. Conversations need to become pages, roles, workflows, acceptance criteria, and explicit assumptions before too much code depends on them.
-
-The two projects also taught opposite forms of responsibility. New Art Vanguard required judgment about changing only what served the agreed work. Arsenale Moto required me to notice and resolve decisions that no other developer owned.
-
-The CMS remains the result I value most. Its success is not that I used Strapi; it is that employees can publish motorcycles consistently without waiting for a code change.
-
-</ProjectMdxRevealSection>
-
-<ProjectMdxRevealSection>
-
-## What I Would Improve
-
-For future contracts, I would create one short requirements record before implementation: agreed pages, editable content, roles, workflows, acceptance criteria, open questions, and explicit exclusions. Most decisions here were resolved correctly through messages and meetings, but a shared reference would expose assumptions earlier and make scope changes easier to discuss.
-
-I would also write the handoff alongside the system rather than assembling most of it near launch. If somebody else must operate the product, their documentation belongs in the delivery plan from the beginning.
-
-</ProjectMdxRevealSection>
-
-<ProjectMdxRevealSection>
-
-## Links
-
-- [New Art Vanguard](https://www.newartvanguard.com/)
-- [Arsenale Moto](https://arsenalemoto.it/)
+The next time a client describes a feature they need, I’ll start by asking **“Could you walk me through the last time you did this?”**
 
 </ProjectMdxRevealSection>

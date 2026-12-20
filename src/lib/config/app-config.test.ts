@@ -1,5 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {appRoutes} from "./site-routes";
+import {expectSecureUrl} from "./test-helpers";
 import {appConfig} from "./app-config";
 
 describe("application config", () => {
@@ -38,10 +39,7 @@ describe("application config", () => {
 
     for (const [key, value] of Object.entries(appConfig.social)) {
       if (key.endsWith("Url")) {
-        const url = new URL(value as string);
-        expect(url.protocol, key).toBe("https:");
-        expect(url.username, key).toBe("");
-        expect(url.password, key).toBe("");
+        expectSecureUrl(String(value), key);
       }
     }
 

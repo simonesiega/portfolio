@@ -1,6 +1,5 @@
-import {readdirSync} from "node:fs";
-import path from "node:path";
-import {fileURLToPath} from "node:url";
+import {entryIds, expectSecureUrl} from "../test-helpers";
+import {featuredFirst} from "./projects/project-entries";
 import {describe, expect, it} from "vitest";
 import {
   getProjectBySlug,
@@ -9,16 +8,8 @@ import {
   type ProjectsPageProject,
 } from "./projects";
 
-const projects = projectsText.projects as readonly ProjectsPageProject[];
+const projects: readonly ProjectsPageProject[] = projectsText.projects;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-function expectSecureUrl(value: string, label: string) {
-  const url = new URL(value);
-
-  expect(url.protocol, label).toBe("https:");
-  expect(url.username, label).toBe("");
-  expect(url.password, label).toBe("");
-}
 
 describe("projects text model", () => {
   it("keeps shared page copy complete", () => {
@@ -38,19 +29,8 @@ describe("projects text model", () => {
 
   it("registers every project entry and case-study file", () => {
     const projectSlugs = projects.map((project) => project.slug).sort();
-    const entryDirectory = fileURLToPath(new URL("./projects/entries/", import.meta.url));
-    const contentDirectory = fileURLToPath(new URL("./projects/content/", import.meta.url));
-    const entrySlugs = readdirSync(entryDirectory)
-      .filter((fileName) => path.extname(fileName) === ".ts")
-      .map((fileName) => path.basename(fileName, ".ts"))
-      .sort();
-    const contentSlugs = readdirSync(contentDirectory)
-      .filter((fileName) => path.extname(fileName) === ".mdx")
-      .map((fileName) => path.basename(fileName, ".mdx"))
-      .sort();
-
-    expect(entrySlugs).toEqual(projectSlugs);
-    expect(contentSlugs).toEqual(projectSlugs);
+    expect(entryIds(new URL("./projects/entries/", import.meta.url), ".ts")).toEqual(projectSlugs);
+    expect(entryIds(new URL("./projects/content/", import.meta.url), ".mdx")).toEqual(projectSlugs);
   });
 
   it("keeps project identity, routes, links, and SEO valid", () => {
@@ -63,7 +43,6 @@ describe("projects text model", () => {
     for (const project of projects) {
       expect(project.slug).toMatch(slugPattern);
       expect(project.title.trim().length).toBeGreaterThan(0);
-      expect(project.developmentPeriod.trim().length).toBeGreaterThan(0);
       expect(project.keyPhrase.trim().length).toBeGreaterThan(0);
       expect(projectSlugs.has(project.slug), `Duplicate project slug: ${project.slug}`).toBe(false);
       expect(projectTitles.has(project.title), `Duplicate project title: ${project.title}`).toBe(
@@ -164,19 +143,14 @@ describe("projects text model", () => {
     }
   });
 
-  it("orders featured projects first and the remaining projects newest first", () => {
-    const expectedOrder = [...projects].sort((first, second) => {
-      if (first.pinned !== second.pinned) {
-        return first.pinned ? -1 : 1;
-      }
-
-      return second.developmentPeriod.localeCompare(first.developmentPeriod, undefined, {
-        numeric: true,
-      });
-    });
-
-    expect(projects.map((project) => project.slug)).toEqual(
-      expectedOrder.map((project) => project.slug)
-    );
+  it("shows featured projects first and keeps the remaining projects in registry order", () => {
+    const entries = [
+      {slug: "b", pinned: false},
+      {slug: "d", pinned: true},
+      {slug: "a", pinned: false},
+      {slug: "c", pinned: true},
+    ];
+    expect(featuredFirst(entries).map(({slug}) => slug)).toEqual(["d", "c", "b", "a"]);
+    expect(projects).toEqual(featuredFirst(projects));
   });
 });

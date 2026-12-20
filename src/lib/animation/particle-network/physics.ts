@@ -19,14 +19,6 @@ function wrapPoint(point: Point, width: number, height: number, margin: number) 
   }
 }
 
-/**
- * Advances primary particles by one simulation step.
- *
- * Responsibilities:
- * - lifetime/chance-based respawn
- * - stochastic drift + damping
- * - toroidal wrapping at viewport boundaries
- */
 export function updateParticles({
   particles,
   width,
@@ -46,7 +38,6 @@ export function updateParticles({
     particle.age += dt;
 
     const shouldRespawnByLifetime = particle.age >= particle.lifetime;
-    // Small random respawn chance prevents visible long-lived motion loops.
     const shouldRespawnByChance = Math.random() < motion.respawnRatePerSecond * dt;
 
     if (shouldRespawnByLifetime || shouldRespawnByChance) {
@@ -75,9 +66,6 @@ export function updateParticles({
   }
 }
 
-/**
- * Advances background dust particles with simple drift and wrap.
- */
 export function updateDustParticles({
   dustParticles,
   width,

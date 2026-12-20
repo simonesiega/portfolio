@@ -11,12 +11,12 @@ export const dacosSrlExperience = {
   company: "Dacos S.r.l.",
   location: "Venice, Italy",
   description:
-    "Built a Vue.js e-commerce prototype within a two-developer team using Git and Docker. Optimized database queries and caching for stable operation at up to 100 concurrent users, then presented and documented the completed prototype.",
+    "During my internship, I built a Vue.js e-commerce prototype with another developer. Optimizing database queries and caching helped the application handle up to 100 concurrent users in load tests. I presented the finished prototype to the team and documented the key technical decisions.",
   tags: [
-    {label: "Internship"},
     {label: "Vue.js"},
     {label: "Docker"},
     {label: "Git"},
+    {label: "Query Optimization"},
     {label: "E-commerce"},
   ],
 } as const satisfies WorkPageExperience;

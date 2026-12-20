@@ -16,6 +16,12 @@ describe("portfolio structured data", () => {
       url: "https://simonesiega.com/",
       image: new URL(homeText.intro.profileImage.src, siteUrl).href,
       description: appConfig.metadata.description,
+      jobTitle: appConfig.metadata.socialPreview.role,
+      affiliation: {
+        "@type": "CollegeOrUniversity",
+        name: homeText.intro.education.items[0].school,
+        url: homeText.intro.education.items[0].href,
+      },
       sameAs: [appConfig.social.githubUrl, appConfig.social.linkedinUrl, appConfig.social.xUrl],
     });
     expect(structuredData["@graph"][1]).toEqual({
@@ -23,7 +29,7 @@ describe("portfolio structured data", () => {
       "@id": "https://simonesiega.com/#website",
       url: "https://simonesiega.com/",
       name: appConfig.owner.name,
-      alternateName: `${appConfig.owner.name} Portfolio`,
+      alternateName: `${appConfig.owner.name}’s Portfolio`,
       inLanguage: appConfig.metadata.language,
       publisher: {"@id": "https://simonesiega.com/#person"},
     });

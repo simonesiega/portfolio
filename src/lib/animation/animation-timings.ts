@@ -1,6 +1,5 @@
 export const animationTimings = {
   scrollRevealDefaults: {
-    durationMs: 700,
     threshold: 0.15,
     reducedMotionQuery: "(prefers-reduced-motion: reduce)",
     rootMargin: "0px 0px -40px 0px",
@@ -34,13 +33,6 @@ export const animationTimings = {
         threshold: 0.05,
       },
     },
-    section: {
-      delayMs: 120,
-      initialViewportDelayMs: 560,
-      stepDelayMs: 180,
-      durationMs: 860,
-      threshold: 0.06,
-    },
     aboutImages: {
       stepDelayMs: 140,
       durationMs: 820,
@@ -50,6 +42,7 @@ export const animationTimings = {
 
   secondaryPageHero: {
     metaLabel: {
+      delayMs: 360,
       durationMs: 760,
     },
     title: {
@@ -69,17 +62,12 @@ export const animationTimings = {
     threshold: 0.1,
   },
 
-  projectCaseStudy: {
-    metaLabel: {
-      delayMs: 360,
-    },
-    content: {
-      delayMs: 120,
-      initialViewportDelayMs: 560,
-      stepDelayMs: 180,
-      durationMs: 860,
-      threshold: 0.06,
-    },
+  contentSection: {
+    delayMs: 120,
+    initialViewportDelayMs: 560,
+    stepDelayMs: 180,
+    durationMs: 860,
+    threshold: 0.06,
   },
 
   themeTransition: {
@@ -88,6 +76,28 @@ export const animationTimings = {
     syncDelayMs: 0,
   },
 } as const;
+
+export function contentReveal(index: number) {
+  const {stepDelayMs, delayMs, initialViewportDelayMs, durationMs, threshold} =
+    animationTimings.contentSection;
+  const offset = index * stepDelayMs;
+  return {
+    delayMs: delayMs + offset,
+    initialViewportDelayMs: initialViewportDelayMs + offset,
+    durationMs,
+    threshold,
+  };
+}
+
+export function listingReveal(index: number) {
+  const {stepDelayMs, delayMs, durationMs, threshold} = animationTimings.secondaryPageItem;
+  return {
+    delayMs: delayMs + (index % 2) * stepDelayMs,
+    initialViewportDelayMs: delayMs + index * stepDelayMs,
+    durationMs,
+    threshold,
+  };
+}
 
 export function toMs(value: number) {
   return `${value}ms`;

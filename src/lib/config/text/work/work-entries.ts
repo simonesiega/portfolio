@@ -4,6 +4,8 @@ import {newArtVanguardExperience} from "./entries/new-art-vanguard";
 
 const workEntries = [arsenaleMotoExperience, newArtVanguardExperience, dacosSrlExperience] as const;
 
-export const workExperiences = workEntries.toSorted((first, second) =>
-  second.sortStart.localeCompare(first.sortStart)
-);
+export function newestFirst<T extends {sortStart: string}>(entries: readonly T[]) {
+  return entries.toSorted((a, b) => b.sortStart.localeCompare(a.sortStart));
+}
+
+export const workExperiences = newestFirst(workEntries);

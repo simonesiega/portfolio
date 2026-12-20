@@ -2,6 +2,7 @@
 
 import {useEffect, useState} from "react";
 import {FiMonitor, FiMoon, FiSun} from "react-icons/fi";
+import {useHydrated} from "@/components/behavior/use-hydrated";
 import {animationTimings} from "@/lib/animation/animation-timings";
 import {appConfig} from "@/lib/config/app-config";
 import {
@@ -18,6 +19,8 @@ import {
 const fallbackThemePreference: ThemePreference = themePreference.dark;
 const {labels: themeLabels, prefersLightMediaQuery, storageKey} = appConfig.theme;
 const themeChangingClassName = "theme-changing";
+const buttonClassName =
+  "theme-toggle-button inline-flex cursor-pointer items-center justify-center rounded-sm p-1 text-[var(--header-item-color)] transition duration-300 hover:scale-110 hover:text-[var(--header-item-hover-color)] focus-visible:scale-110 focus-visible:text-[var(--header-item-hover-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ui-fg)]";
 
 function applyThemeWithoutColorTransitions(preference: ThemePreference) {
   const root = document.documentElement;
@@ -32,29 +35,28 @@ function applyThemeWithoutColorTransitions(preference: ThemePreference) {
 }
 
 export function ThemeToggle() {
+  const hydrated = useHydrated();
   const [selectedPreference, setSelectedPreference] =
     useState<ThemePreference>(fallbackThemePreference);
   const [resolvedMode, setResolvedMode] = useState<"light" | "dark">(themePreference.dark);
 
-  function syncThemeState(preference: ThemePreference) {
+  function syncTheme(preference: ThemePreference) {
+    applyThemeWithoutColorTransitions(preference);
     setSelectedPreference(preference);
     setResolvedMode(isLightThemeActive() ? themePreference.light : themePreference.dark);
   }
 
   function handleSelectPreference(preference: ThemePreference) {
     setStoredThemePreference(preference);
-    applyThemeWithoutColorTransitions(preference);
-    syncThemeState(preference);
+    syncTheme(preference);
   }
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(prefersLightMediaQuery);
     const syncOnMount = window.setTimeout(() => {
-      const preference =
-        getAppliedThemePreference() ?? getStoredThemePreference() ?? fallbackThemePreference;
-      // Re-resolve system mode in case it changed between the init script and hydration.
-      applyThemeWithoutColorTransitions(preference);
-      syncThemeState(preference);
+      syncTheme(
+        getAppliedThemePreference() ?? getStoredThemePreference() ?? fallbackThemePreference
+      );
     }, animationTimings.themeTransition.syncDelayMs);
 
     function handleSystemThemeChange() {
@@ -62,8 +64,7 @@ export function ThemeToggle() {
         return;
       }
 
-      applyThemeWithoutColorTransitions(themePreference.system);
-      syncThemeState(themePreference.system);
+      syncTheme(themePreference.system);
     }
 
     function handleStorageChange(event: StorageEvent) {
@@ -75,13 +76,10 @@ export function ThemeToggle() {
           return;
         }
       } catch {
-        // Access can be blocked even when an unrelated storage event arrives.
         return;
       }
 
-      const preference = parseThemePreference(event.newValue) ?? fallbackThemePreference;
-      applyThemeWithoutColorTransitions(preference);
-      syncThemeState(preference);
+      syncTheme(parseThemePreference(event.newValue) ?? fallbackThemePreference);
     }
 
     mediaQuery.addEventListener("change", handleSystemThemeChange);
@@ -99,31 +97,32 @@ export function ThemeToggle() {
   }
 
   const iconSizeClass = "h-5 w-5";
-  const currentModeLabel =
-    selectedPreference === themePreference.system
-      ? `${themePreference.system} (${resolvedMode})`
-      : selectedPreference;
   const isSystemSelected = selectedPreference === themePreference.system;
+  const currentModeLabel = isSystemSelected
+    ? `${themePreference.system} (${resolvedMode})`
+    : selectedPreference;
 
   return (
     <div className="flex items-center gap-4" role="group" aria-label={themeLabels.controls}>
       <button
         type="button"
+        disabled={!hydrated}
         onClick={() => handleSelectPreference(themePreference.system)}
         aria-pressed={isSystemSelected}
         aria-label={`${themeLabels.useSystem}. ${themeLabels.currentModePrefix}: ${currentModeLabel}.`}
         aria-describedby="theme-status"
-        className="theme-toggle-button inline-flex cursor-pointer items-center justify-center rounded-sm p-1 text-[var(--header-item-color)] transition duration-300 hover:scale-110 hover:text-[var(--header-item-hover-color)] focus-visible:scale-110 focus-visible:text-[var(--header-item-hover-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ui-fg)]"
+        className={buttonClassName}
       >
         <FiMonitor aria-hidden={true} className={iconSizeClass} />
       </button>
 
       <button
         type="button"
+        disabled={!hydrated}
         onClick={handleToggle}
         aria-label={`${themeLabels.toggleTheme}. ${themeLabels.currentModePrefix}: ${currentModeLabel}.`}
         aria-describedby="theme-status"
-        className="theme-toggle-button inline-flex cursor-pointer items-center justify-center rounded-sm p-1 text-[var(--header-item-color)] transition duration-300 hover:scale-110 hover:text-[var(--header-item-hover-color)] focus-visible:scale-110 focus-visible:text-[var(--header-item-hover-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ui-fg)]"
+        className={buttonClassName}
       >
         <span className={`relative ${iconSizeClass}`}>
           <FiSun
