@@ -60,7 +60,7 @@ bun run dev
 | Install browser engines                                              | `bunx playwright install chromium firefox webkit`                          |
 | Full cross-browser suite                                             | `bun run test:e2e --workers=2`                                             |
 | One browser test file                                                | `bun run test:e2e e2e/theme-reload.spec.ts --project=chromium --workers=2` |
-| Production preview                                                   | `bun run build:standalone:local` followed by `bun run start`               |
+| Production preview                                                   | `bun run build:local` followed by `bun run start`                          |
 
 - On Linux, add `--with-deps` when installing Playwright browsers.
 - Unit tests live beside the code as `src/**/*.test.ts` or `.test.tsx`; browser tests live in `e2e/`. Use the sitemap helpers for all-route checks instead of maintaining another route list.
@@ -71,7 +71,7 @@ bun run dev
 
 ## Production and repository constraints
 
-- `bun run build:local` supplies the portfolio's canonical origin. Other production builds require `NEXT_PUBLIC_SITE_URL` or `SITE_URL`; the public value takes precedence. Set it at build time because pages and metadata are prerendered.
+- `bun run build` requires `NEXT_PUBLIC_SITE_URL` or `SITE_URL` at build time for prerendered metadata. `build:local` and Docker default `SITE_URL` to the canonical origin. `NEXT_PUBLIC_SITE_URL` takes precedence.
 - Use `.env.example` for configuration names. Never commit credentials: `NEXT_PUBLIC_*` values are public and baked into the client build. Keep analytics disabled in tests; verify any enabled tracker on the deployment target.
 - Preserve enforced production CSP, including coverage independent of `Accept` and prefetch headers. HTTPS requests receive `upgrade-insecure-requests`; HTTP previews intentionally do not. A TLS-terminating proxy must overwrite `X-Forwarded-Proto` and prevent direct public access to the app port.
 - The current CSP supports static rendering with inline scripts/styles. A nonce-based policy requires revisiting rendering and caching; do not bolt per-request nonces onto cached HTML.

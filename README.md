@@ -1,32 +1,18 @@
-<div align="center">
+# [simonesiega.com](https://simonesiega.com)
 
-# Simone Siega
+A collection of my projects, the stories behind them, and a little about me away from the keyboard.
 
-**Computer Engineering student based in Venice, Italy.**
+If you’re working on something interesting or just want to chat, let’s connect on [LinkedIn](https://www.linkedin.com/in/simonesiega/) :)
 
-I build thoughtful software, explore complex systems, and turn ideas into products people can use.
+[![Simone Siega’s portfolio homepage](.github/assets/home-preview.gif)](https://simonesiega.com)
 
-[Portfolio](https://simonesiega.com) · [GitHub](https://github.com/simonesiega) · [LinkedIn](https://linkedin.com/in/simonesiega)
+## How it’s built
 
-<br />
+I built the site with Next.js, React, TypeScript, and Tailwind CSS. Each project pairs a [TypeScript entry](src/lib/config/text/projects/entries) with an [MDX case study](src/lib/config/text/projects/content). The homepage and project pages share the same data, so I only need to update it in one place.
 
-<a href="https://simonesiega.com">
-  <img src=".github/assets/home-preview.gif" alt="Preview of Simone Siega's portfolio" width="100%" />
-</a>
+## Run locally
 
-</div>
-
-## About
-
-This repository contains the source for [simonesiega.com](https://simonesiega.com), my personal portfolio and a home for selected work, experience, and ideas.
-
-## Stack
-
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · MDX · Bun
-
-## Run Locally
-
-Use Node 26 (`.node-version`) and the Bun version pinned in `package.json`.
+Use Node.js 26 ([`.node-version`](.node-version)) and the Bun version pinned in [`package.json`](package.json).
 
 ```bash
 git clone https://github.com/simonesiega/portfolio.git
@@ -35,45 +21,29 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open [localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000). Analytics are disabled by default.
 
-## Commands
+## Checks
 
-| Command                          | Description                                                   |
-| -------------------------------- | ------------------------------------------------------------- |
-| `bun run dev`                    | Start the local development server                            |
-| `bun run build:local`            | Build with the portfolio's canonical origin                   |
-| `bun run build`                  | Build with a configured production origin                     |
-| `bun run build:standalone:local` | Build and copy assets for standalone preview                  |
-| `bun run start`                  | Serve the standalone production build                         |
-| `bun run check`                  | Run formatting, linting, type checks, unit tests, and a build |
-| `bun audit`                      | Audit direct and transitive dependencies                      |
-| `bun run test`                   | Run unit tests                                                |
-| `bun run test:e2e --workers=2`   | Run the Chromium, Firefox, and WebKit suites                  |
-| `bun run format`                 | Format the codebase                                           |
+Run `bun run check` for formatting, linting, type checking, unit tests, and a production build.
 
-For `bun run build`, set `NEXT_PUBLIC_SITE_URL` or `SITE_URL` at build time; the public value takes precedence. See [`.env.example`](.env.example) for configuration names. `NEXT_PUBLIC_*` values are public and embedded in the build, not secrets. Analytics is disabled unless explicitly enabled.
-
-Before running browser tests, install Chromium, Firefox, and WebKit (add `--with-deps` on Linux):
+For browser tests, install Chromium, Firefox, and WebKit once. On Linux, add `--with-deps` to the install command.
 
 ```bash
 bunx playwright install chromium firefox webkit
+bun run test:e2e --workers=2
 ```
 
-E2E builds and starts its own standalone server on port **3100**, with analytics disabled and CSP enforced. Do not run it alongside another build or development server in the same worktree: they share `.next`.
+Playwright builds and starts its own server on port `3100`. Stop the dev server and let any other builds finish first, since they share the same `.next` directory.
 
-## Project Structure
+## Production
 
-```text
-src/app                 Routes, metadata, sitemap, and pages
-src/components          Reusable interface and animation components
-src/lib/config/text     Portfolio content and project data
-src/styles              Design, motion, and accessibility styles
-e2e                     End-to-end and accessibility tests
-public                  Images, media, and résumé
-.github/workflows       Build, quality, test, and security automation
-```
+To preview the production build locally, run `bun run build:local` followed by `bun run start`.
+
+For deployment, set `NEXT_PUBLIC_SITE_URL` or `SITE_URL` before running `bun run build`. If both are defined, `NEXT_PUBLIC_SITE_URL` takes precedence.
+
+See [`.env.example`](.env.example) for analytics and security settings. Never store secrets in `NEXT_PUBLIC_*` variables.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE)
