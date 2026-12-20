@@ -66,7 +66,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{__html: structuredData}}
         />
         <script id="theme-init" dangerouslySetInnerHTML={{__html: themeInitScript}} />
-        {/* Keep SSR content visible if the application bundles fail to load. */}
         <Script id="motion-init" strategy="beforeInteractive">
           {motionInitScript}
         </Script>

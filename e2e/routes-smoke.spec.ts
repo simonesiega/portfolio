@@ -86,6 +86,24 @@ test("keyboard users can skip repeated navigation", async ({page}) => {
   await expect(page.getByRole("main")).toBeFocused();
 });
 
+test("reverse tabbing brings focused code out from behind the fixed header", async ({page}) => {
+  await page.setViewportSize({width: 390, height: 720});
+  await page.emulateMedia({reducedMotion: "reduce"});
+  await page.goto("/projects/codex-limits", {waitUntil: "networkidle"});
+  const block = page.locator("pre").first();
+  const headerBottom = await page
+    .getByRole("banner")
+    .evaluate((el) => el.getBoundingClientRect().bottom);
+  await block.focus();
+  await page.keyboard.press("Tab");
+  await block.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 10));
+  await page.keyboard.press("Shift+Tab");
+  await expect(block).toBeFocused();
+  await expect
+    .poll(() => block.evaluate((el) => el.getBoundingClientRect().top))
+    .toBeGreaterThanOrEqual(headerBottom);
+});
+
 test("client navigation moves keyboard focus to the new main content", async ({page}) => {
   await page.emulateMedia({reducedMotion: "reduce"});
   await page.goto("/");
@@ -138,8 +156,6 @@ test("every sitemap route renders a responsive shell without browser errors", as
   for (const route of appRoutes) {
     await test.step(route, async () => {
       browserErrors.length = 0;
-      // Let prefetches finish before the next hard navigation. WebKit reports
-      // interrupted old-page prefetches as CORS errors in the new document.
       const response = await page.goto(route, {waitUntil: "networkidle"});
 
       expect(response?.status()).toBe(200);

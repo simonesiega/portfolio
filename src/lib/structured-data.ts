@@ -16,6 +16,12 @@ export function createPortfolioStructuredData(siteUrl: URL) {
         url: siteUrlValue,
         image: new URL(homeText.intro.profileImage.src, siteOrigin).href,
         description: appConfig.metadata.description,
+        jobTitle: appConfig.metadata.socialPreview.role,
+        affiliation: {
+          "@type": "CollegeOrUniversity",
+          name: "University of Padua",
+          url: "https://www.unipd.it/",
+        },
         sameAs: [appConfig.social.githubUrl, appConfig.social.linkedinUrl, appConfig.social.xUrl],
       },
       {
@@ -23,7 +29,7 @@ export function createPortfolioStructuredData(siteUrl: URL) {
         "@id": `${siteOrigin}/#website`,
         url: siteUrlValue,
         name: appConfig.owner.name,
-        alternateName: `${appConfig.owner.name} Portfolio`,
+        alternateName: `${appConfig.owner.name}’s Portfolio`,
         inLanguage: appConfig.metadata.language,
         publisher: {"@id": personId},
       },

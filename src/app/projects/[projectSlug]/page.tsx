@@ -6,7 +6,7 @@ import {ScrollReveal} from "@/components/animation/scroll-reveal";
 import {ProjectImageGallery} from "@/components/projects/project-image-gallery";
 import {SecondaryPageLayout} from "@/components/secondary-page/secondary-page-layout";
 import {animationTimings} from "@/lib/animation/animation-timings";
-import {getProjectBySlug, projectsText} from "@/lib/config/text/projects";
+import {getProjectBySlug, getProjectCaseStudyHref, projectsText} from "@/lib/config/text/projects";
 import {geistSans} from "@/lib/fonts";
 import {createContentPageMetadata} from "@/lib/metadata";
 import {PROJECT_DETAIL_SHARE} from "@/lib/view-transition";
@@ -23,28 +23,23 @@ export function generateStaticParams() {
   return projectsText.projects.map((project) => ({projectSlug: project.slug}));
 }
 
-export async function generateMetadata({params}: ProjectCaseStudyPageProps): Promise<Metadata> {
+async function resolveProject({params}: ProjectCaseStudyPageProps) {
   const {projectSlug} = await params;
-  const project = getProjectBySlug(projectSlug);
+  return getProjectBySlug(projectSlug) ?? notFound();
+}
 
-  if (!project) {
-    notFound();
-  }
+export async function generateMetadata(props: ProjectCaseStudyPageProps): Promise<Metadata> {
+  const project = await resolveProject(props);
 
   return createContentPageMetadata({
-    route: `/projects/${project.slug}`,
+    route: getProjectCaseStudyHref(project.slug),
     title: `${project.title} ${projectsText.seo.caseStudyTitleSuffix}`,
     description: project.keyPhrase,
   });
 }
 
-export default async function ProjectCaseStudyPage({params}: ProjectCaseStudyPageProps) {
-  const {projectSlug} = await params;
-  const project = getProjectBySlug(projectSlug);
-
-  if (!project) {
-    notFound();
-  }
+export default async function ProjectCaseStudyPage(props: ProjectCaseStudyPageProps) {
+  const project = await resolveProject(props);
 
   const {projectCaseStudy} = animationTimings;
   const CaseStudyContent = project.caseStudy.Content;

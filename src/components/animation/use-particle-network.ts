@@ -16,11 +16,6 @@ const {particleNetwork} = particleNetworkConfig;
 const {density, rendering, spawning} = particleNetwork;
 const slowMotionScale = 0.2;
 
-/**
- * Mutable runtime container for the particle engine.
- *
- * Kept inside a ref to avoid React re-renders for every animation frame.
- */
 type ParticleNetworkState = {
   animationFrame: number;
   isCanvasVisible: boolean;
@@ -32,9 +27,6 @@ type ParticleNetworkState = {
   centers: Point[];
 };
 
-/**
- * Creates the initial engine state before canvas/context are available.
- */
 function createInitialState(): ParticleNetworkState {
   return {
     animationFrame: 0,
@@ -52,9 +44,6 @@ function createInitialState(): ParticleNetworkState {
   };
 }
 
-/**
- * Initializes and controls the canvas-based particle engine used on projects and work pages.
- */
 export function useParticleNetwork() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stateRef = useRef<ParticleNetworkState>(createInitialState());

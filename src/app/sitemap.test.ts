@@ -1,12 +1,24 @@
-import {describe, expect, it} from "vitest";
-import sitemap from "./sitemap";
-import {appRoutes} from "@/lib/config/site-routes";
+import {readdirSync} from "node:fs";
+import {expect, it} from "vitest";
+import {entryIds} from "@/lib/config/test-helpers";
 import {getSiteOrigin} from "@/lib/site-url";
+import sitemap from "./sitemap";
 
-describe("sitemap", () => {
-  it("publishes every configured app route exactly once", () => {
-    const siteOrigin = getSiteOrigin();
+it("publishes every static page and MDX case study exactly once at the canonical origin", () => {
+  const pages = readdirSync(new URL("./", import.meta.url), {recursive: true, encoding: "utf8"})
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => /(?:^|\/)page\.tsx$/.test(file) && !file.includes("["))
+    .map((file) => file.replace(/\/?page\.tsx$/, ""));
+  const studies = entryIds(
+    new URL("../lib/config/text/projects/content/", import.meta.url),
+    ".mdx"
+  ).map((slug) => `projects/${slug}`);
+  const origin = getSiteOrigin();
+  const expected = [...pages, ...studies].map((path) => `${origin}/${path}`);
 
-    expect(sitemap()).toEqual(appRoutes.map((route) => ({url: `${siteOrigin}${route}`})));
-  });
+  expect(
+    sitemap()
+      .map(({url}) => url)
+      .sort()
+  ).toEqual(expected.sort());
 });

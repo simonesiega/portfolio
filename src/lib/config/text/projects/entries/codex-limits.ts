@@ -8,7 +8,7 @@ import type {ProjectsPageProject} from "../types";
 const githubUrl = "https://github.com/simonesiega/codex-limits";
 const npmUrl = "https://www.npmjs.com/package/@simonesiega/codex-limits";
 
-const project = {
+export const codexLimitsProject = {
   slug: "codex-limits",
   title: "Codex Limits",
   pinned: false,
@@ -26,7 +26,6 @@ const project = {
     label: "npm",
     href: npmUrl,
   },
-  developmentPeriod: "2026",
   keyPhrase,
   caseStudy: {
     readTimeMinutes: 8,
@@ -59,7 +58,7 @@ const project = {
         height: 783,
         alt: "Codex Limits terminal dashboard showing usage limits, reset times, and available credits",
         caption: galleryCaptions[0],
-        thumbnailDescription: galleryThumbnailDescriptions[0],
+        thumbnailDescription: galleryThumbnailDescriptions?.[0],
         href: githubUrl,
       },
       {
@@ -68,30 +67,28 @@ const project = {
         height: 937,
         alt: "Codex Limits read-only dashboard opened inside OpenCode",
         caption: galleryCaptions[1],
-        thumbnailDescription: galleryThumbnailDescriptions[1],
+        thumbnailDescription: galleryThumbnailDescriptions?.[1],
         href: `${githubUrl}#agent-integrations`,
       },
       {
         src: "/projects/codex-limits/npm-package.webp",
-        width: 1233,
-        height: 880,
+        width: 1217,
+        height: 706,
         alt: "Public npm page for the @simonesiega/codex-limits package",
         caption: galleryCaptions[2],
-        thumbnailDescription: galleryThumbnailDescriptions[2],
+        thumbnailDescription: galleryThumbnailDescriptions?.[2],
         href: npmUrl,
       },
       {
         src: "/projects/codex-limits/publish-workflow.webp",
-        width: 1902,
-        height: 746,
+        width: 1534,
+        height: 430,
         alt: "Successful GitHub Actions workflow publishing Codex Limits to npm",
         caption: galleryCaptions[3],
-        thumbnailDescription: galleryThumbnailDescriptions[3],
+        thumbnailDescription: galleryThumbnailDescriptions?.[3],
         href: `${githubUrl}/actions/workflows/publish.yml`,
       },
     ],
     Content: CaseStudyContent,
   },
-} as const;
-
-export const codexLimitsProject = project satisfies ProjectsPageProject;
+} as const satisfies ProjectsPageProject;

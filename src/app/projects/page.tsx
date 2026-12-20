@@ -23,10 +23,7 @@ export default function ProjectsPage() {
   );
 }
 
-const projectsSeo = contentPageSeo["/projects"];
-
 export const metadata: Metadata = createContentPageMetadata({
   route: "/projects",
-  title: projectsSeo.title,
-  description: projectsSeo.description,
+  ...contentPageSeo["/projects"],
 });

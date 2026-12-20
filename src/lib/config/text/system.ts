@@ -4,10 +4,10 @@ export const systemText = {
       sectionId: "not-found-heading",
       eyebrow: "404",
       title: "Page not found",
-      subtitle: "The page you're looking for is not part of the current portfolio.",
+      subtitle: "The page you’re looking for may have moved or no longer exists.",
     },
     body: {
-      navigationAriaLabel: "Not found routes",
+      navigationAriaLabel: "Page not found navigation",
       actions: {
         backHomeLabel: "Home",
         backHomeHref: "/",
@@ -21,12 +21,12 @@ export const systemText = {
   errorPage: {
     hero: {
       sectionId: "error-heading",
-      eyebrow: "Runtime Error",
+      eyebrow: "Error",
       title: "Something went wrong",
-      subtitle: "An unexpected issue interrupted this page.",
+      subtitle: "Please try again in a moment.",
     },
     body: {
-      navigationAriaLabel: "Error recovery routes",
+      navigationAriaLabel: "Error recovery",
       actions: {
         retryLabel: "Try again",
         backHomeLabel: "Home",

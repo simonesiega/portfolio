@@ -1,19 +1,10 @@
-import {readdirSync} from "node:fs";
-import path from "node:path";
-import {fileURLToPath} from "node:url";
+import {entryIds, expectSecureUrl} from "../test-helpers";
+import {newestFirst} from "./work/work-entries";
 import {describe, expect, it} from "vitest";
 import {workText} from "./work";
 
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const sortStartPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-function expectSecureUrl(value: string, label: string) {
-  const url = new URL(value);
-
-  expect(url.protocol, label).toBe("https:");
-  expect(url.username, label).toBe("");
-  expect(url.password, label).toBe("");
-}
 
 describe("work text model", () => {
   it("keeps shared page copy complete", () => {
@@ -29,14 +20,10 @@ describe("work text model", () => {
   });
 
   it("registers every work entry", () => {
-    const entryDirectory = fileURLToPath(new URL("./work/entries/", import.meta.url));
-    const entryIds = readdirSync(entryDirectory)
-      .filter((fileName) => path.extname(fileName) === ".ts")
-      .map((fileName) => path.basename(fileName, ".ts"))
-      .sort();
+    const entries = entryIds(new URL("./work/entries/", import.meta.url), ".ts");
     const experienceIds = workText.experiences.map((experience) => experience.id).sort();
 
-    expect(entryIds).toEqual(experienceIds);
+    expect(entries).toEqual(experienceIds);
   });
 
   it("enforces experience structure, uniqueness, links, and landing-page data", () => {
@@ -86,12 +73,18 @@ describe("work text model", () => {
   });
 
   it("orders experiences from newest to oldest", () => {
-    const expectedOrder = [...workText.experiences].sort((first, second) =>
-      second.sortStart.localeCompare(first.sortStart)
-    );
-
-    expect(workText.experiences.map((experience) => experience.id)).toEqual(
-      expectedOrder.map((experience) => experience.id)
-    );
+    const entries = [
+      {id: "previous-year", sortStart: "2025-12"},
+      {id: "first", sortStart: "2026-02"},
+      {id: "january", sortStart: "2026-01"},
+      {id: "second", sortStart: "2026-02"},
+    ];
+    expect(newestFirst(entries).map(({id}) => id)).toEqual([
+      "first",
+      "second",
+      "january",
+      "previous-year",
+    ]);
+    expect(workText.experiences).toEqual(newestFirst(workText.experiences));
   });
 });

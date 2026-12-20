@@ -49,10 +49,7 @@ export default function WorkPage() {
   );
 }
 
-const workSeo = contentPageSeo["/work"];
-
 export const metadata: Metadata = createContentPageMetadata({
   route: "/work",
-  title: workSeo.title,
-  description: workSeo.description,
+  ...contentPageSeo["/work"],
 });

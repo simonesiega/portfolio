@@ -21,5 +21,5 @@ export function getProjectBySlug(projectSlug: string): ProjectsPageProject | und
 }
 
 export function getProjectCaseStudyHref(projectSlug: string) {
-  return `/projects/${projectSlug}`;
+  return `/projects/${projectSlug}` as const;
 }

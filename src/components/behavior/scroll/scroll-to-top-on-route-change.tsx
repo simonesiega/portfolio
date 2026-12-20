@@ -13,6 +13,25 @@ export function ScrollToTopOnRouteChange() {
   const previousPathRef = useRef(pathname);
 
   useLayoutEffect(() => {
+    const main = document.getElementById("main-content");
+    const header = document.querySelector("header");
+
+    function keepFocusVisible({target}: FocusEvent) {
+      if (
+        !header ||
+        !(target instanceof HTMLElement) ||
+        target === main ||
+        !target.matches(":focus-visible")
+      ) {
+        return;
+      }
+
+      if (target.getBoundingClientRect().top < header.getBoundingClientRect().bottom) {
+        target.scrollIntoView({block: "center", behavior: "instant"});
+      }
+    }
+
+    main?.addEventListener("focusin", keepFocusVisible);
     let previousScrollRestoration: ScrollRestoration | null = null;
 
     if ("scrollRestoration" in window.history) {
@@ -28,6 +47,7 @@ export function ScrollToTopOnRouteChange() {
     });
 
     return () => {
+      main?.removeEventListener("focusin", keepFocusVisible);
       window.cancelAnimationFrame(resetFrameId);
       window.cancelAnimationFrame(restoreFrameId);
 

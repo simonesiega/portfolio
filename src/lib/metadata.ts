@@ -3,13 +3,13 @@ import {appConfig} from "@/lib/config/app-config";
 import type {ContentPageRoute} from "@/lib/config/site-routes";
 
 const {
-  metadata: {locale, socialPreview},
+  metadata: {locale, socialPreview, title: siteTitle},
   owner,
   social,
 } = appConfig;
 
 export const socialPreviewContentType = "image/png";
-export const socialPreviewImageAlt = `${owner.name} portfolio preview`;
+export const socialPreviewImageAlt = `${owner.name}’s portfolio — ${socialPreview.role} based in ${socialPreview.supportingLine}`;
 
 const socialPreviewImage = {
   url: "/opengraph-image",
@@ -49,7 +49,7 @@ export function createContentPageMetadata({
   title,
   description,
 }: ContentPageMetadataInput): Metadata {
-  const pageTitle = `${title} | ${owner.name}`;
+  const pageTitle = siteTitle.template.replace("%s", () => title);
 
   return {
     title,
@@ -73,10 +73,5 @@ export function createContentPageMetadata({
 
 export const socialPreviewText = {
   ownerName: owner.name,
-  domain: socialPreview.domain,
-  role: socialPreview.role,
-  description: socialPreview.description,
-  supportingLine: socialPreview.supportingLine,
-  highlights: socialPreview.highlights,
-  footerLabel: socialPreview.footerLabel,
+  ...socialPreview,
 } as const;

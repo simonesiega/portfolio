@@ -76,7 +76,6 @@ export function AboutInterestImages({
       scrollFrameId = window.requestAnimationFrame(() => {
         scrollFrameId = 0;
 
-        // IntersectionObserver can miss items skipped during a fast scroll.
         items.forEach(({item, index}) => {
           if (item.getBoundingClientRect().top < 0) {
             revealItem(item, index);

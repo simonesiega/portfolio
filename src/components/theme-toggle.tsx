@@ -2,6 +2,7 @@
 
 import {useEffect, useState} from "react";
 import {FiMonitor, FiMoon, FiSun} from "react-icons/fi";
+import {useHydrated} from "@/components/behavior/use-hydrated";
 import {animationTimings} from "@/lib/animation/animation-timings";
 import {appConfig} from "@/lib/config/app-config";
 import {
@@ -32,6 +33,7 @@ function applyThemeWithoutColorTransitions(preference: ThemePreference) {
 }
 
 export function ThemeToggle() {
+  const hydrated = useHydrated();
   const [selectedPreference, setSelectedPreference] =
     useState<ThemePreference>(fallbackThemePreference);
   const [resolvedMode, setResolvedMode] = useState<"light" | "dark">(themePreference.dark);
@@ -52,7 +54,6 @@ export function ThemeToggle() {
     const syncOnMount = window.setTimeout(() => {
       const preference =
         getAppliedThemePreference() ?? getStoredThemePreference() ?? fallbackThemePreference;
-      // Re-resolve system mode in case it changed between the init script and hydration.
       applyThemeWithoutColorTransitions(preference);
       syncThemeState(preference);
     }, animationTimings.themeTransition.syncDelayMs);
@@ -75,7 +76,6 @@ export function ThemeToggle() {
           return;
         }
       } catch {
-        // Access can be blocked even when an unrelated storage event arrives.
         return;
       }
 
@@ -109,6 +109,7 @@ export function ThemeToggle() {
     <div className="flex items-center gap-4" role="group" aria-label={themeLabels.controls}>
       <button
         type="button"
+        disabled={!hydrated}
         onClick={() => handleSelectPreference(themePreference.system)}
         aria-pressed={isSystemSelected}
         aria-label={`${themeLabels.useSystem}. ${themeLabels.currentModePrefix}: ${currentModeLabel}.`}
@@ -120,6 +121,7 @@ export function ThemeToggle() {
 
       <button
         type="button"
+        disabled={!hydrated}
         onClick={handleToggle}
         aria-label={`${themeLabels.toggleTheme}. ${themeLabels.currentModePrefix}: ${currentModeLabel}.`}
         aria-describedby="theme-status"

@@ -12,6 +12,8 @@ test("every sitemap route publishes complete canonical and social metadata", asy
 }) => {
   const sitemapUrls = await getSitemapUrls(request);
   const socialImagePaths = new Set<string>();
+  const descriptions = new Set<string>();
+  const titles = new Set<string>();
 
   for (const sitemapUrl of sitemapUrls) {
     await test.step(sitemapUrl.pathname, async () => {
@@ -35,6 +37,15 @@ test("every sitemap route publishes complete canonical and social metadata", asy
 
       expect(title.trim().length).toBeGreaterThan(0);
       expect(description?.trim().length).toBeGreaterThan(0);
+      expect(titles).not.toContain(title.trim());
+      expect(descriptions).not.toContain(description!.trim());
+      titles.add(title.trim());
+      descriptions.add(description!.trim());
+      if (sitemapUrl.pathname.startsWith("/projects/")) {
+        const heading = page.getByRole("heading", {level: 1});
+        expect(title).toContain((await heading.innerText()).trim());
+        await expect(page.getByRole("main").getByText(description!, {exact: true})).toBeVisible();
+      }
       expect(await page.locator('meta[name="application-name"]').getAttribute("content")).toBe(
         `${appConfig.owner.name} Portfolio`
       );

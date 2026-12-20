@@ -1,89 +1,73 @@
 import {describe, expect, it} from "vitest";
-import {appRoutes} from "@/lib/config/site-routes";
+import {appConfig} from "../app-config";
+import {appRoutes} from "../site-routes";
+import {expectSecureUrl} from "../test-helpers";
+import {homeText} from "./home";
 import {projectsText} from "./projects";
 import {workText} from "./work";
-import {homeText} from "./home";
 
-function expectValidHref(href: string) {
-  if (href.startsWith("/")) {
-    expect(href).toMatch(/^\/(?!\/)/);
-    expect(href).not.toContain("..");
-    return;
-  }
+const {intro} = homeText;
 
-  const url = new URL(href);
-  expect(url.protocol).toBe("https:");
-  expect(url.username).toBe("");
-  expect(url.password).toBe("");
-}
+describe("home page", () => {
+  it("offers a local résumé download, direct email, and secure profile and school links", () => {
+    const icons = intro.socialLinks.map(({icon}) => icon);
+    expect(new Set(icons).size).toBe(icons.length);
+    expect(icons).toEqual(expect.arrayContaining(["resume", "email"]));
 
-describe("home text model", () => {
-  it("keeps social and education links valid", () => {
-    const socialIcons = new Set<string>();
-
-    expect(homeText.intro.socialLinks.length).toBeGreaterThan(0);
-
-    for (const link of homeText.intro.socialLinks) {
-      expect(link.label.trim().length).toBeGreaterThan(0);
-      expectValidHref(link.href);
-      expect(socialIcons.has(link.icon), `Duplicate social icon: ${link.icon}`).toBe(false);
-      socialIcons.add(link.icon);
+    for (const link of intro.socialLinks) {
+      expect(link.label).toMatch(/\S/);
+      if (link.icon === "email") {
+        expect(link.href).toBe(`mailto:${appConfig.contact.email}`);
+      } else if (link.icon === "resume") {
+        expect(link.href).toMatch(/^\/(?!\/)[^/]+\.pdf$/i);
+        expect(link.href).not.toContain("..");
+        expect(link.download).toMatch(/\.pdf$/i);
+      } else {
+        expectSecureUrl(link.href, link.label);
+      }
     }
 
-    for (const item of homeText.intro.education.items) {
-      expect(item.school.trim().length).toBeGreaterThan(0);
-      expect(item.description.trim().length).toBeGreaterThan(0);
-      expectValidHref(item.href);
+    for (const item of intro.education.items) {
+      expect(item.school).toMatch(/\S/);
+      expect(item.description).toMatch(/\S/);
+      expectSecureUrl(item.href, item.school);
     }
   });
 
-  it("keeps landing page projects and work aligned with their visibility flags", () => {
-    const projectHrefs = new Set(
-      projectsText.projects.map((project) => `/projects/${project.slug}`)
-    );
-    const visibleProjects = projectsText.projects
-      .filter((project) => project.showOnLandingPage)
-      .map((project) => ({
+  it("links only visible projects to their own case studies in registry order", () => {
+    const visible = projectsText.projects.filter((project) => project.showOnLandingPage);
+    expect(appRoutes).toContain(intro.projects.seeAllHref);
+    expect(intro.projects.items).toHaveLength(visible.length);
+    visible.forEach((project, index) => {
+      const href = `/projects/${project.slug}`;
+      expect(appRoutes).toContain(href);
+      expect(intro.projects.items[index]).toEqual({
+        href,
         title: project.title,
-        href: `/projects/${project.slug}`,
         description: project.landingPageDescription,
-      }));
-    const visibleWork = workText.experiences
-      .filter((experience) => experience.showOnLandingPage)
-      .map((experience) => ({
-        title: experience.company,
-        description: experience.landingPageDescription,
-        dateRange: experience.dateRange,
-        imageSrc: experience.logoSrc,
-      }));
-
-    expect(appRoutes).toContain(homeText.intro.projects.seeAllHref);
-    expect(appRoutes).toContain(homeText.intro.works.seeAllHref);
-    expect(homeText.intro.projects.items).toEqual(visibleProjects);
-    expect(homeText.intro.works.items).toEqual(visibleWork);
-
-    for (const project of homeText.intro.projects.items) {
-      expect(project.title.trim().length).toBeGreaterThan(0);
-      expect(project.description.trim().length).toBeGreaterThan(0);
-      expect(projectHrefs.has(project.href)).toBe(true);
-    }
+      });
+    });
   });
 
-  it("keeps local image references complete", () => {
-    expect(homeText.intro.profileImage.src.startsWith("/")).toBe(true);
-    expect(homeText.intro.profileImage.alt.trim().length).toBeGreaterThan(0);
+  it("pairs each visible job with the right company, logo, role and dates", () => {
+    const visible = workText.experiences.filter((job) => job.showOnLandingPage);
+    expect(appRoutes).toContain(intro.works.seeAllHref);
+    expect(intro.works.items).toHaveLength(visible.length);
+    visible.forEach((job, index) => {
+      expect(intro.works.items[index]).toEqual({
+        title: job.company,
+        description: job.landingPageDescription,
+        dateRange: job.dateRange,
+        imageSrc: job.logoSrc,
+      });
+    });
+  });
 
-    for (const work of homeText.intro.works.items) {
-      expect(work.title.trim().length).toBeGreaterThan(0);
-      expect(work.description.trim().length).toBeGreaterThan(0);
-      expect(work.dateRange.trim().length).toBeGreaterThan(0);
-      expect(work.imageSrc.startsWith("/")).toBe(true);
-    }
-
-    for (const image of homeText.intro.about.images) {
-      expect(image.label.trim().length).toBeGreaterThan(0);
-      expect(image.src.startsWith("/")).toBe(true);
-      expect(image.alt.trim().length).toBeGreaterThan(0);
+  it("provides alternative text and labels for personal images", () => {
+    expect(intro.profileImage.alt).toMatch(/\S/);
+    for (const image of intro.about.images) {
+      expect(image.label).toMatch(/\S/);
+      expect(image.alt).toMatch(/\S/);
     }
   });
 });

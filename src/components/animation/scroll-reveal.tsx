@@ -64,8 +64,6 @@ export function ScrollReveal({
     const scheduleReveal = () => {
       if (revealed || revealFrameId !== 0) return;
 
-      // Commit the hidden state before revealing. This preserves transitions
-      // when hydration and a fast scroll happen within the same paint cycle.
       revealFrameId = window.requestAnimationFrame(() => {
         revealFrameId = window.requestAnimationFrame(() => {
           revealFrameId = 0;
@@ -81,8 +79,6 @@ export function ScrollReveal({
       scrollFrameId = window.requestAnimationFrame(() => {
         scrollFrameId = 0;
 
-        // IntersectionObserver can miss an element that crosses the viewport
-        // between two frames during a fast scroll. Reveal anything already passed.
         if (el.getBoundingClientRect().top < 0) {
           scheduleReveal();
         }

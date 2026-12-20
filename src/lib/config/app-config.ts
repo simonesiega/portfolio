@@ -1,19 +1,22 @@
+const role = "Software Developer";
+
 export const appConfig = {
   metadata: {
     language: "en",
     locale: "en_US",
     title: {
-      default: "Simone Siega | Computer Engineer",
+      default: `Simone Siega | ${role}`,
       template: "%s | Simone Siega",
     },
     description:
-      "Portfolio of Simone Siega, a Computer Engineering student building developer tools, backend systems, and production software.",
+      "Simone Siega is a Computer Engineering student and software developer based in Venice, Italy.",
     iconPath: "/icon.svg",
     socialPreview: {
       domain: "simonesiega.com",
-      role: "Computer Engineer",
+      role,
       supportingLine: "Venice, Italy",
-      description: "Selected projects, engineering work, and systems experiments.",
+      description:
+        "Computer Engineering student building developer tools, backend systems, and client websites.",
       highlights: ["Projects", "Work", "About"],
       footerLabel: "Portfolio",
     },

@@ -8,7 +8,7 @@ import type {ProjectsPageProject} from "../types";
 const website = "https://techopportunities.eu/";
 const githubUrl = "https://github.com/simonesiega/european-tech-opportunities-2027";
 
-const project = {
+export const europeanTechOpportunities2027Project = {
   slug: "european-tech-opportunities-2027",
   title: "European Tech Opportunities 2027",
   pinned: true,
@@ -27,7 +27,6 @@ const project = {
     label: "Website",
     href: website,
   },
-  developmentPeriod: "2026",
   keyPhrase,
   caseStudy: {
     readTimeMinutes: 9,
@@ -57,19 +56,19 @@ const project = {
       {
         src: "/projects/european-tech-opportunities-2027/light-theme.webp",
         width: 1920,
-        height: 911,
+        height: 959,
         alt: "Search filters and a table of European tech roles in light mode",
         caption: galleryCaptions[0],
-        thumbnailDescription: galleryThumbnailDescriptions[0],
+        thumbnailDescription: galleryThumbnailDescriptions?.[0],
         href: website,
       },
       {
         src: "/projects/european-tech-opportunities-2027/dark-theme.webp",
         width: 1920,
-        height: 911,
+        height: 959,
         alt: "The internship and new grad directory in dark mode",
         caption: galleryCaptions[1],
-        thumbnailDescription: galleryThumbnailDescriptions[1],
+        thumbnailDescription: galleryThumbnailDescriptions?.[1],
         href: website,
       },
       {
@@ -78,13 +77,11 @@ const project = {
         height: 900,
         alt: "Job listings pass through eligibility checks into SQLite, which feeds the public directory",
         caption: galleryCaptions[2],
-        thumbnailDescription: galleryThumbnailDescriptions[2],
+        thumbnailDescription: galleryThumbnailDescriptions?.[2],
         href: `${githubUrl}/blob/main/docs/maintainers/engineering/architecture.md`,
         invertInLightTheme: true,
       },
     ],
     Content: CaseStudyContent,
   },
-} as const;
-
-export const europeanTechOpportunities2027Project = project satisfies ProjectsPageProject;
+} as const satisfies ProjectsPageProject;

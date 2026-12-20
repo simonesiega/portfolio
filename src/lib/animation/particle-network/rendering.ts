@@ -9,12 +9,6 @@ import type {
 
 const {links} = particleNetworkConfig.particleNetwork;
 
-/**
- * Executes one full visual frame:
- * 1) clear canvas
- * 2) update simulation state
- * 3) draw links, points, and dust layers
- */
 export function drawFrame({
   context,
   width,
@@ -50,11 +44,6 @@ export function drawFrame({
   drawDust({context, dustParticles, colors});
 }
 
-/**
- * Draws proximity links between neighboring particles.
- *
- * A spatial grid keeps pair checks bounded and avoids O(n^2) scans.
- */
 function drawLinks({
   context,
   particles,
@@ -66,7 +55,6 @@ function drawLinks({
 }) {
   const linkDistance = links.baseDistance;
   const linkDistanceSquared = linkDistance * linkDistance;
-  // Grid cell size is tied to the maximum link distance.
   const grid = buildSpatialGrid(particles, linkDistance);
 
   for (const [index, particle] of particles.entries()) {
@@ -100,7 +88,6 @@ function drawLinks({
           }
 
           const distance = Math.sqrt(distanceSquared);
-          // Keep line intensity proportional to normalized proximity.
           const alpha = 1 - distance / linkDistance;
 
           context.strokeStyle = `rgba(${colors.linkRgb},${alpha * 0.2})`;
@@ -115,9 +102,6 @@ function drawLinks({
   }
 }
 
-/**
- * Draws particle glow and core dot.
- */
 function drawPoints({
   context,
   particles,
@@ -143,9 +127,6 @@ function drawPoints({
   }
 }
 
-/**
- * Draws small ambient particles that add background texture.
- */
 function drawDust({
   context,
   dustParticles,
@@ -163,13 +144,9 @@ function drawDust({
   }
 }
 
-/**
- * Buckets particles into fixed-size cells for efficient neighbor lookup.
- */
 function buildSpatialGrid(particles: Particle[], cellSize: number) {
   const grid = new Map<string, number[]>();
 
-  // Neighbor checks only need the current cell and its eight adjacent cells.
   for (const [index, particle] of particles.entries()) {
     const cellX = Math.floor(particle.x / cellSize);
     const cellY = Math.floor(particle.y / cellSize);

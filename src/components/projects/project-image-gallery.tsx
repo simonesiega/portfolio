@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import {useState} from "react";
+import {useHydrated} from "@/components/behavior/use-hydrated";
 import type {ProjectCaseStudyGalleryItem} from "@/lib/config/text/projects";
 
 type ProjectImageGalleryProps = {
@@ -9,6 +10,7 @@ type ProjectImageGalleryProps = {
 };
 
 export function ProjectImageGallery({images}: ProjectImageGalleryProps) {
+  const hydrated = useHydrated();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selectedImage = images[selectedIndex] ?? images[0];
 
@@ -26,7 +28,7 @@ export function ProjectImageGallery({images}: ProjectImageGalleryProps) {
       width={selectedImage.width}
       height={selectedImage.height}
       sizes="(min-width: 48rem) 44rem, calc(100vw - 5rem)"
-      quality={100}
+      quality={90}
       preload={selectedIndex === 0}
       className={selectedImageClassName}
     />
@@ -41,7 +43,7 @@ export function ProjectImageGallery({images}: ProjectImageGalleryProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open ${selectedImage.alt}`}
-            className="group block h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ui-fg)]"
+            className="group block h-full w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--ui-fg)]"
           >
             {selectedImageElement}
           </a>
@@ -64,6 +66,7 @@ export function ProjectImageGallery({images}: ProjectImageGalleryProps) {
               <button
                 key={image.src}
                 type="button"
+                disabled={!hydrated}
                 onClick={() => setSelectedIndex(index)}
                 aria-label={`Show image ${index + 1}: ${imageDescription}`}
                 aria-pressed={isSelected}
@@ -79,7 +82,6 @@ export function ProjectImageGallery({images}: ProjectImageGalleryProps) {
                   width={240}
                   height={135}
                   sizes="96px"
-                  quality={100}
                   className="aspect-video h-full w-full object-cover"
                 />
               </button>

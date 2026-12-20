@@ -8,7 +8,7 @@ import type {ProjectsPageProject} from "../types";
 const newArtVanguard = "https://www.newartvanguard.com/";
 const arsenaleMoto = "https://arsenalemoto.it/";
 
-const project = {
+export const firstClientProjects = {
   slug: "first-client-projects",
   title: "Client Web Delivery",
   pinned: false,
@@ -23,7 +23,6 @@ const project = {
     kind: "contact",
     label: "Contact",
   },
-  developmentPeriod: "2026",
   keyPhrase,
   caseStudy: {
     readTimeMinutes: 3,
@@ -52,11 +51,11 @@ const project = {
     gallery: [
       {
         src: "/projects/first-client-projects/new-art-vanguard.webp",
-        width: 1600,
-        height: 900,
-        alt: "New Art Vanguard’s animated coming-soon page",
+        width: 1920,
+        height: 959,
+        alt: "New Art Vanguard’s portfolio with the navigation menu open above the Diesel campaign images",
         caption: galleryCaptions[0],
-        thumbnailDescription: galleryThumbnailDescriptions[0],
+        thumbnailDescription: galleryThumbnailDescriptions?.[0],
         href: newArtVanguard,
       },
       {
@@ -65,12 +64,10 @@ const project = {
         height: 1080,
         alt: "Homepage of the Arsenale Moto motorcycle dealership",
         caption: galleryCaptions[1],
-        thumbnailDescription: galleryThumbnailDescriptions[1],
+        thumbnailDescription: galleryThumbnailDescriptions?.[1],
         href: arsenaleMoto,
       },
     ],
     Content: CaseStudyContent,
   },
-} as const;
-
-export const firstClientProjects = project satisfies ProjectsPageProject;
+} as const satisfies ProjectsPageProject;

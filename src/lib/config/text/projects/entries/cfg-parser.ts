@@ -3,13 +3,12 @@ import type {ProjectsPageProject} from "../types";
 
 const githubUrl = "https://github.com/simonesiega/cfg-parser";
 
-const project = {
+export const cfgParserProject = {
   slug: "cfg-parser",
   title: "CFG Parser",
   pinned: false,
   showOnLandingPage: false,
   githubUrl,
-  developmentPeriod: "2024",
   keyPhrase,
   caseStudy: {
     readTimeMinutes: 6,
@@ -48,6 +47,4 @@ const project = {
     ],
     Content: CaseStudyContent,
   },
-} as const;
-
-export const cfgParserProject = project satisfies ProjectsPageProject;
+} as const satisfies ProjectsPageProject;

@@ -10,6 +10,8 @@ const projectEntries = [
   cfgParserProject,
 ] as const;
 
-export const projects = projectEntries.toSorted((firstProject, secondProject) => {
-  return Number(secondProject.pinned) - Number(firstProject.pinned);
-});
+export function featuredFirst<T extends {pinned: boolean}>(entries: readonly T[]) {
+  return entries.toSorted((a, b) => Number(b.pinned) - Number(a.pinned));
+}
+
+export const projects = featuredFirst(projectEntries);

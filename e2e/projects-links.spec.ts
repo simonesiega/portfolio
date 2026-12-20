@@ -1,8 +1,6 @@
 import {expect, test} from "@playwright/test";
 import {getProjectRoutes} from "./helpers/sitemap";
 
-const projectContentLinksHeading = "Links";
-
 test("project navigation resets scroll before rendering the case study", async ({page}) => {
   await page.setViewportSize({width: 375, height: 400});
   await page.goto("/projects");
@@ -49,44 +47,46 @@ test("every project case study renders its content links", async ({page, request
       const response = await page.goto(route);
       expect(response?.status()).toBe(200);
 
-      const heading = page.getByRole("heading", {name: projectContentLinksHeading});
-      const linksSection = page.locator("section", {has: heading});
-
-      await heading.scrollIntoViewIfNeeded();
-      await expect(heading).toBeVisible();
-      await expect(linksSection.getByRole("link").first()).toBeVisible();
+      const links = page.locator(".project-case-study-mdx").getByRole("link");
+      await links.first().scrollIntoViewIfNeeded();
+      await expect(links.first()).toBeVisible();
+      for (const link of await links.all()) {
+        await expect(link).toHaveAccessibleName(/\S/);
+        await expect(link).toHaveAttribute("href", /^https:\/\//);
+        await expect(link).toHaveAttribute("target", "_blank");
+        await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
+      }
     });
   }
 });
 
-for (const slug of ["codex-limits", "cfg-parser"]) {
-  test(`gallery reserves its final size before ${slug} loads`, async ({page}) => {
-    await page.emulateMedia({reducedMotion: "reduce"});
-    let releaseImages!: () => void;
-    const imagesReady = new Promise<void>((resolve) => {
-      releaseImages = resolve;
+test("galleries reserve their final size before images load", async ({page, request}) => {
+  await page.emulateMedia({reducedMotion: "reduce"});
+  for (const projectRoute of await getProjectRoutes(request)) {
+    await test.step(projectRoute, async () => {
+      const imagesReady = Promise.withResolvers<void>();
+      await page.route("**/*", async (route) => {
+        if (route.request().resourceType() === "image") await imagesReady.promise;
+        await route.continue();
+      });
+      try {
+        await page.goto(projectRoute, {waitUntil: "domcontentloaded"});
+        const image = page.locator("figure > div img").first();
+        await expect(image).toHaveJSProperty("naturalWidth", 0);
+        const before = await image.boundingBox();
+        expect(before).not.toBeNull();
+        imagesReady.resolve();
+        await image.evaluate((element) => (element as HTMLImageElement).decode());
+        const after = await image.boundingBox();
+        expect(after?.width).toBeCloseTo(before!.width, 1);
+        expect(after?.height).toBeCloseTo(before!.height, 0);
+      } finally {
+        imagesReady.resolve();
+        await page.unroute("**/*");
+      }
     });
-    await page.route("**/*", async (route) => {
-      if (route.request().resourceType() === "image") await imagesReady;
-      await route.continue();
-    });
-    try {
-      await page.goto(`/projects/${slug}`, {waitUntil: "domcontentloaded"});
-      const image = page.locator("figure > div img").first();
-      await expect(image).toHaveJSProperty("naturalWidth", 0);
-      const before = await image.boundingBox();
-      expect(before).not.toBeNull();
-      releaseImages();
-      await image.evaluate((element) => (element as HTMLImageElement).decode());
-      const after = await image.boundingBox();
-      expect(after?.width).toBeCloseTo(before!.width, 1);
-      // The image optimizer rounds resized dimensions to whole pixels.
-      expect(after?.height).toBeCloseTo(before!.height, 0);
-    } finally {
-      releaseImages();
-    }
-  });
-}
+  }
+});
 
 test("multi-image project galleries switch the selected image", async ({page, request}) => {
   const projectRoutes = await getProjectRoutes(request);
@@ -104,12 +104,23 @@ test("multi-image project galleries switch the selected image", async ({page, re
     await test.step(route, async () => {
       testedGallery = true;
       const selectedImage = page.locator("figure > div img").first();
+      const caption = page.locator("figure figcaption");
       const initialSource = await selectedImage.getAttribute("src");
+      const initialCaption = await caption.innerText();
       const nextPreview = previews.nth(1);
 
       await nextPreview.click();
       await expect(nextPreview).toHaveAttribute("aria-pressed", "true");
-      await expect.poll(() => selectedImage.getAttribute("src")).not.toBe(initialSource);
+      await expect(previews.first()).toHaveAttribute("aria-pressed", "false");
+      await expect(selectedImage).not.toHaveAttribute("src", initialSource!);
+      await expect(caption).not.toHaveText(initialCaption);
+      await selectedImage.evaluate((image) => (image as HTMLImageElement).decode());
+
+      await previews.first().press("Enter");
+      await expect(previews.first()).toHaveAttribute("aria-pressed", "true");
+      await expect(nextPreview).toHaveAttribute("aria-pressed", "false");
+      await expect(selectedImage).toHaveAttribute("src", initialSource!);
+      await expect(caption).toHaveText(initialCaption);
     });
   }
 
